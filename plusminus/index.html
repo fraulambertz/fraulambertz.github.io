@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plus-Minus-Kartenspiel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, for children: a lively game table, clear and calm while thinking
+   IDEA a card table: your hand of point cards, a card is drawn or taken away, the score is the sum
+   PICTURE the hand of large cards with the score above it, plus a number line that shows the jump
+   COLOUR deep petrol table felt, white cards, blue plus cards, red minus cards, sun-yellow accent
+   TYPE Atkinson Hyperlegible Next (the school worksheets' face) for everything, 800 for numbers
+   LAYOUT laptop: table (hand + event card) left, task and keypad right, number line full width below;
+          phone: title, table, task, keypad, number line in one column */
+:root{color-scheme:dark;--felt:#0d3b47;--felt2:#0a2f39;--rim:#1b5463;--ink:#f4f7f6;--soft:#b9d2d6;--card:#fffdf8;--cardink:#1d2a30;--pos:#1d5fd1;--neg:#d8322a;--sun:#ffc83d;--ok:#3ccf7a;--bad:#ff7a6b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--felt);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:18px max(16px,3vw) 28px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:16px}
+h1{font-size:clamp(26px,3.4vw,36px);line-height:1.05;letter-spacing:-.02em;margin:0;flex:0 1 auto;margin-right:auto;text-wrap:balance}
+.levels{display:flex;gap:6px;flex-wrap:wrap}
+.levels button{border:2px solid var(--rim);background:var(--felt2);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:700}
+.levels button{min-width:44px}
+.levels .bonus{border-color:var(--sun);color:var(--sun)}
+.levels .restart{border-style:dashed;font-weight:400;color:var(--soft);margin-left:6px}
+.lvdesc b{color:var(--ink)}
+.levels button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#2a2200}
+.levels button:focus-visible,.key:focus-visible,.go:focus-visible,.small:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}
+.panel{background:var(--felt2);border:1px solid var(--rim);border-radius:18px;padding:18px}
+.table{display:grid;grid-template-rows:auto auto auto;align-content:space-evenly;gap:18px;background:radial-gradient(120% 90% at 50% 0%,#145060 0%,var(--felt2) 70%)}
+.scoreline{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.scoreline .lab{color:var(--soft)}
+.score{font-size:clamp(44px,6vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sumline{color:var(--soft);font-size:15px;white-space:nowrap;overflow-x:auto}
+.felt{display:flex;align-items:center;gap:clamp(10px,2vw,22px);flex-wrap:wrap}
+.hand{display:flex;flex-wrap:wrap;gap:clamp(6px,1vw,10px);flex:1 1 280px;min-height:calc(var(--cw)*1.4)}
+.event{flex:0 0 auto;display:grid;justify-items:center;gap:6px;padding-left:clamp(10px,2vw,22px);border-left:2px dashed var(--rim)}
+.event .tag{font-weight:700;font-size:14px;padding:3px 10px;border-radius:999px;background:var(--sun);color:#2a2200;white-space:nowrap}
+.event .tag.take{background:#ffe1dc;color:#7a1610}
+:root{--cw:clamp(58px,9.5vw,104px)}
+.card{width:var(--cw);height:calc(var(--cw)*1.4);background:var(--card);color:var(--pos);border-radius:10px;position:relative;display:grid;place-items:center;font-weight:800;font-size:calc(var(--cw)*.42);box-shadow:0 3px 0 rgba(0,0,0,.25),inset 0 0 0 3px #fff,inset 0 0 0 4px rgba(0,0,0,.08);transition:transform .35s,opacity .35s,box-shadow .2s;white-space:nowrap}
+.card.n{color:var(--neg)}
+.card.long{font-size:calc(var(--cw)*.3)}
+.card.xlong{font-size:calc(var(--cw)*.23)}
+.card::before,.card::after{content:attr(data-v);position:absolute;font-size:calc(var(--cw)*.17);line-height:1}
+.card::before{top:6px;left:7px}
+.card::after{bottom:6px;right:7px;transform:rotate(180deg)}
+.card.n{background:linear-gradient(#fff 0 0) padding-box,repeating-linear-gradient(135deg,#fff1ef 0 6px,#fff 6px 12px)}
+.card.mark,.card.n.mark{background:#ffe6e2;box-shadow:0 0 0 4px var(--neg),0 8px 16px rgba(0,0,0,.35);transform:translateY(-10px) rotate(-3deg)}
+.card.gone{opacity:0;transform:translateY(-40px) scale(.8)}
+.card.new{animation:deal .45s ease-out}
+@keyframes deal{from{transform:translate(60px,-20px) rotate(12deg);opacity:0}}
+.nohand{margin:0;align-self:center;color:var(--soft);border:2px dashed var(--rim);border-radius:10px;padding:14px 18px}
+.story{color:var(--soft);font-size:16px;margin:0}
+.story b{color:var(--ink)}
+.task{display:grid;gap:12px;align-content:start}
+.task h2{font-size:15px;font-weight:700;color:var(--soft);margin:0}
+.eq{display:flex;align-items:flex-start;flex-wrap:wrap;gap:6px 8px;font-size:clamp(26px,3.3vw,36px);font-weight:800;font-variant-numeric:tabular-nums}
+.slot{display:grid;justify-items:center;gap:4px;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit}
+.slot .box{min-width:2.6ch;min-height:1.5em;padding:2px 10px;border-radius:10px;background:var(--card);color:var(--cardink);text-align:center;border:3px solid transparent;white-space:nowrap;line-height:1.3}
+.slot.op .box{min-width:1.6ch}
+.slot .lab{font-size:13px;font-weight:400;color:var(--soft);white-space:nowrap}
+.slot .box.empty{color:#b6c1c4}
+.slot.cur .box{border-color:var(--sun);box-shadow:0 0 0 3px rgba(255,200,61,.3)}
+.slot.ok .box{border-color:var(--ok)}
+.slot.bad .box{border-color:var(--bad);animation:shake .3s}
+.slot:focus-visible{outline:3px solid #fff;outline-offset:2px;border-radius:12px}
+.eq .is{align-self:flex-start;line-height:1.3;padding-top:5px}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.key{min-height:52px;border-radius:12px;border:0;background:#174b59;font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #072630}
+.key:active{transform:translateY(2px);box-shadow:0 1px 0 #072630}
+.key.sign{color:#ffb3aa}
+.go{grid-column:span 2;background:var(--sun);color:#2a2200;font-size:19px}
+.go.next{background:var(--ok);color:#06301a}
+.fb{min-height:3.1em;margin:0;font-size:16px}
+.fb.ok{color:var(--ok)}
+.fb.bad{color:#ffb3aa}
+.fb b{color:var(--ink)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.small{border:1px solid var(--rim);background:transparent;border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer;color:var(--soft)}
+.line{margin-top:18px;padding:14px 18px 8px}
+.line .head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--soft);font-size:15px}
+.fig{position:relative;height:120px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.stats{display:flex;gap:18px;flex-wrap:wrap;align-items:center;color:var(--soft);font-size:15px}
+.stats b{color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:4px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--rim)}
+.dots i.on{background:var(--sun)}
+.lvdesc{margin:-6px 0 14px;color:var(--soft);font-size:16px}
+.coach{background:#fff4cc;color:#2a2200;border-radius:14px;padding:12px 16px;font-size:17px;line-height:1.45;position:relative;margin-bottom:6px}
+.coach::after{content:"";position:absolute;left:28px;bottom:-9px;border:10px solid transparent;border-bottom:0;border-top-color:#fff4cc}
+.coach .step{display:block;font-size:13px;font-weight:700;color:#7a5c00;margin-bottom:2px}
+.coach .oops{display:block;color:#a3261b;font-weight:700}
+.glow{box-shadow:0 0 0 4px var(--sun);border-radius:12px}
+.event.glow{padding:6px 10px;border-left-color:transparent}
+.done .nextlv{margin-left:6px;background:#2a2200;color:var(--sun);border:0;font-weight:700}
+.done{display:none;margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--sun);color:#2a2200;font-weight:700}
+.done.show{display:block}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.event{border-left:0;padding-left:0;flex-direction:row}.felt{align-items:flex-start}.key{min-height:48px}}
+@media(prefers-reduced-motion:reduce){.card,.card.new,.ans.bad{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Plus-Minus-Kartenspiel</h1>
+    <div class="levels" id="levels" role="group" aria-label="Level wählen"></div>
+  </header>
+  <p class="lvdesc" id="lvdesc"></p>
+
+  <div class="main">
+    <section class="panel table" aria-label="Spieltisch">
+      <div class="scoreline">
+        <span class="lab">Deine Punkte</span>
+        <span class="score" id="score">−1</span>
+        <span class="sumline" id="sumline"></span>
+      </div>
+      <div class="felt">
+        <div class="hand" id="hand" aria-label="Deine Karten"></div>
+        <div class="event" id="event"></div>
+      </div>
+      <p class="story" id="story"></p>
+    </section>
+
+    <section class="panel task" aria-label="Aufgabe">
+      <h2>Schreibe die Rechnung auf: Wie viele Punkte hast du jetzt?</h2>
+      <div class="coach" id="coach" hidden></div>
+      <div class="eq" id="eq" aria-live="polite"></div>
+      <div class="pad" id="pad">
+        <button class="key" data-k="7">7</button><button class="key" data-k="8">8</button><button class="key" data-k="9">9</button><button class="key sign" data-k="+" aria-label="Plus">+</button>
+        <button class="key" data-k="4">4</button><button class="key" data-k="5">5</button><button class="key" data-k="6">6</button><button class="key sign" data-k="-" aria-label="Minus">−</button>
+        <button class="key" data-k="1">1</button><button class="key" data-k="2">2</button><button class="key" data-k="3">3</button><button class="key sign" data-k="=" aria-label="Gleich, zum Ergebnis">=</button>
+        <button class="key" data-k="0">0</button><button class="key" id="comma" data-k="," aria-label="Komma" hidden>,</button><button class="key" data-k="back" aria-label="Löschen">⌫</button>
+        <button class="key" id="hintBtn" data-k="hint" style="grid-column:span 2;font-size:17px">Tipp</button>
+        <button class="key go" id="go" data-k="go" style="grid-column:span 4">Prüfen</button>
+      </div>
+      <p class="fb" id="fb" aria-live="polite"></p>
+      <div class="stats">
+        <span id="prog"></span>
+        <span class="dots" id="dots"></span>
+      </div>
+      <div class="done" id="done"></div>
+    </section>
+  </div>
+
+  <section class="panel line" id="line" aria-label="Zahlenstrahl">
+    <div class="head"><span>Zahlenstrahl</span><span id="lineInfo"></span></div>
+    <div class="fig"><svg id="nl" role="img" aria-label="Zahlenstrahl von −20 bis 20"></svg></div>
+  </section>
+
+</div>
+
+<script>
+{
+const M = '−';
+const dez = v => String(v).replace('.', ',');           // 0.5 -> 0,5
+const fa = v => dez(Math.abs(v));
+const f = v => (v < 0 ? M + fa(v) : dez(v));
+const fp = v => (v < 0 ? '(' + M + fa(v) + ')' : dez(v));
+const r2 = x => Math.round(x * 100) / 100;              // Kommazahlen ohne Rundungsfehler
+const sum = a => r2(a.reduce((s, x) => s + x, 0));
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const chance = p => Math.random() < p;
+const LIM = 20, MAXH = 6, STREAK = 6;
+
+const $ = id => document.getElementById(id);
+const el = { score: $('score'), sumline: $('sumline'), hand: $('hand'), event: $('event'), story: $('story'), eq: $('eq'), fb: $('fb'), go: $('go'), prog: $('prog'), dots: $('dots'), done: $('done'), nl: $('nl'), lineInfo: $('lineInfo'), hint: $('hintBtn'), coach: $('coach'), line: $('line'), lvdesc: $('lvdesc'), levels: $('levels') };
+
+// ---- Level: jedes bringt genau eine neue Sache dazu ----------------------
+// gen(hand) liefert { op: 'draw' | 'take', v } oder null (dann: Karten ablegen, neu bei 0)
+// Bonus: etwa die Hälfte der Karten ist 0,5 oder −0,5
+const sg = x => (chance(.5) ? -x : x);                 // zufälliges Vorzeichen
+// Karten der Bonuslevel: jede Karte enthält den neuen Inhalt des Levels
+const half = () => sg(chance(.5) ? 0.5 : rnd(1, 9) + 0.5);                                 // 0,5  2,5  −7,5
+const big = () => sg(rnd(10, 60));
+const tenth = () => { const z = rnd(1, 99); return sg((z % 10 ? z : z + 1) / 10); };       // 2,7
+const hundredth = () => { const z = rnd(1, 999); return sg((z % 10 ? z : z + 3) / 100); };  // 1,25
+const profi = () => { const z = rnd(5, 600); return sg((z % 10 ? z : z + 1) / 10); };      // 23,5
+// Ziehen und Abgeben gemischt; size() liefert den Betrag einer Karte, das Vorzeichen ist zufällig
+const mixed = card => h => (h.length >= 2 && (chance(.5) || h.length >= MAXH) ? { op: 'take', v: pick(h) } : h.length >= MAXH ? null : { op: 'draw', v: card() });
+const blue = h => h.filter(x => x > 0), red = h => h.filter(x => x < 0);
+const LEVELS = [
+  { name: 'Blaue Karten ziehen', desc: 'Du ziehst blaue Karten. Jede Karte kommt zu deinen Punkten dazu.',
+    gen: h => (h.length >= MAXH ? null : { op: 'draw', v: rnd(1, 5) }) },
+  { name: 'Blaue Karten ziehen und abgeben', desc: 'Jetzt werden dir auch Karten weggenommen. Wegnehmen heißt minus.',
+    gen: h => (blue(h).length && h.length >= 2 && (chance(.45) || h.length >= MAXH) ? { op: 'take', v: pick(blue(h)) } : h.length >= MAXH ? null : { op: 'draw', v: rnd(1, 9) }) },
+  { name: 'Rote Karten ziehen', desc: 'Rote Karten sind Minuspunkte. Ziehst du eine, hast du weniger Punkte: + (' + M + ') wird zu ' + M + '.',
+    gen: h => (h.length >= MAXH ? null : { op: 'draw', v: chance(.7) ? -rnd(1, 9) : rnd(1, 9) }) },
+  { name: 'Gemischt ziehen, blaue abgeben', desc: 'Blaue und rote Karten kommen dazu, blaue werden weggenommen. Deine Punkte gehen auch unter null.',
+    gen: h => (blue(h).length && h.length >= 2 && (chance(.4) || h.length >= MAXH) ? { op: 'take', v: pick(blue(h)) } : h.length >= MAXH ? null : { op: 'draw', v: chance(.5) ? -rnd(1, 9) : rnd(1, 9) }) },
+  { name: 'Rote Karten abgeben', desc: 'Wird dir eine rote Karte weggenommen, hast du mehr Punkte: ' + M + ' (' + M + ') wird zu +.',
+    gen: h => (red(h).length && (chance(.55) || h.length >= MAXH) ? { op: 'take', v: pick(red(h)) } : h.length >= MAXH ? null : { op: 'draw', v: !red(h).length || chance(.5) ? -rnd(1, 9) : rnd(1, 9) }) },
+  { name: 'Alles gemischt', desc: 'Alles kommt vor: blaue und rote Karten ziehen und abgeben. Zeig, was du kannst!',
+    gen: h => (h.length >= 2 && (chance(.5) || h.length >= MAXH) ? { op: 'take', v: pick(h) } : h.length >= MAXH ? null : { op: 'draw', v: chance(.5) ? -rnd(1, 9) : rnd(1, 9) }) },
+  { name: 'Halbe Karten ziehen', bonus: true, card: half, desc: 'Alle Karten sind halbe Zahlen wie 0,5, ' + M + '0,5 oder 2,5. Das Komma tippst du mit der Komma-Taste.',
+    gen: h => (h.length >= MAXH ? null : { op: 'draw', v: half() }) },
+  { name: 'Halbe Karten gemischt', bonus: true, card: half, desc: 'Halbe Karten ziehen und abgeben: Auch ' + M + ' (' + M + '0,5) kommt vor.',
+    gen: mixed(half) },
+  { name: 'Große Zahlen', bonus: true, card: big, komma: false, lim: 100, desc: 'Karten von 10 bis 60 und von ' + M + '10 bis ' + M + '60. Deine Punkte gehen bis 100.',
+    gen: mixed(big) },
+  { name: 'Zehntel', bonus: true, card: tenth, desc: 'Karten mit einer Stelle nach dem Komma, zum Beispiel 2,7 oder ' + M + '0,4.',
+    gen: mixed(tenth) },
+  { name: 'Hundertstel', bonus: true, card: hundredth, desc: 'Karten mit zwei Stellen nach dem Komma, zum Beispiel 1,25 oder ' + M + '3,08.',
+    gen: mixed(hundredth) },
+  { name: 'Profi', bonus: true, card: profi, lim: 100, desc: 'Große Zahlen mit Komma, zum Beispiel 23,5 oder ' + M + '41,8. Deine Punkte gehen bis 100.',
+    gen: mixed(profi) },
+];
+const NL = LEVELS.length, NORMAL = LEVELS.filter(L => !L.bonus).length;
+// Bonuslevel beginnen nicht bei 0: frische Hand mit 2 bis 3 Karten des Levels
+function startHand(L) {
+  for (let n = 0; n < 50; n++) {
+    const h = Array.from({ length: rnd(2, 3) }, L.card);
+    if (sum(h) !== 0 && Math.abs(sum(h)) <= (L.lim || LIM) * .6) return h;
+  }
+  return [L.card()];
+}
+function enterLevel(n) {
+  S.lv = n; S.streak = 0; S.up = false;
+  const L = LEVELS[n - 1];
+  if (L.bonus) { S.hand = startHand(L); S.newHand = true; }
+}
+const lim = () => LEVELS[S.lv - 1].lim || LIM;
+const lvName = n => (n > NORMAL ? 'Bonus ' + (n - NORMAL) : 'Level ' + n);
+
+let S, lastTable = '';
+function fresh() {
+  return { lv: 1, hand: [], ev: null, sl: { a: '', op: '', b: '', r: '' }, cur: 'a', bad: [], wrong: 0, phase: 'ask', streak: 0, best: 0, right: 0, tries: 0, seen: {}, up: false, cleared: false, shown: false, newIdx: -1 };
+}
+
+// ---- Aufgabe erzeugen -------------------------------------------------
+function makeEvent() {
+  S.cleared = false;
+  for (let reset = 0; reset < 2; reset++) {
+    const h = S.hand, st = sum(h);
+    for (let n = 0; n < 80; n++) {
+      const e = LEVELS[S.lv - 1].gen(h);
+      if (!e) break;
+      const res = r2(e.op === 'draw' ? st + e.v : st - e.v);
+      if (Math.abs(res) > lim()) continue;
+      if (S.ev && S.ev.op === e.op && S.ev.v === e.v && n < 40) continue;
+      return { op: e.op, v: e.v, idx: e.op === 'take' ? h.lastIndexOf(e.v) : -1, start: st, res };
+    }
+    // Hand voll oder nichts passt mehr: im Bonuslevel neue Karten, sonst alle ablegen und bei 0 anfangen
+    const L = LEVELS[S.lv - 1];
+    S.hand = L.bonus ? startHand(L) : []; S.cleared = true;
+  }
+  return { op: 'draw', v: rnd(1, 5), idx: -1, start: 0, res: 0 };
+}
+
+const typeOf = ev => (ev.op === 'draw' ? '+' : '-') + (ev.v < 0 ? 'n' : 'p');
+const coachOn = () => (S.seen[typeOf(S.ev)] || 0) < 2;
+
+function rule(ev) {
+  const neg = ev.v < 0;
+  if (ev.op === 'draw') return neg
+    ? ['Plus eine negative Zahl: <b>+(' + M + ')</b> wird zu <b>' + M + '</b>.', 'Gehe ' + fa(ev.v) + ' nach links.']
+    : ['Plus eine positive Zahl:', 'Gehe ' + ev.v + ' nach rechts.'];
+  return neg
+    ? ['Minus eine negative Zahl: <b>' + M + '(' + M + ')</b> wird zu <b>+</b>. Eine Minuskarte weg, also mehr Punkte.', 'Gehe ' + fa(ev.v) + ' nach rechts.']
+    : ['Minus eine positive Zahl:', 'Gehe ' + ev.v + ' nach links.'];
+}
+
+// ---- Darstellung ------------------------------------------------------
+const card = (v, cls) => '<div class="card' + (v < 0 ? ' n' : '') + (f(v).length > 4 ? ' xlong' : f(v).length > 3 ? ' long' : '') + (cls ? ' ' + cls : '') + '" data-v="' + f(v) + '" aria-label="Karte ' + f(v) + '">' + f(v) + '</div>';
+const ORDER = ['a', 'op', 'b', 'r'];
+const LAB = { a: 'Punkte vorher', op: 'Zeichen', b: 'Karte', r: 'Ergebnis' };
+function solution(ev) { return { a: f(ev.start), op: ev.op === 'draw' ? '+' : M, b: fp(ev.v), r: f(ev.res) }; }
+const fullText = ev => { const s = solution(ev); return s.a + ' ' + s.op + ' ' + s.b + ' = ' + s.r; };
+
+function render() {
+  const ev = S.ev, done = S.phase !== 'ask', h = S.hand;
+  el.score.textContent = f(done ? ev.res : ev.start);
+  el.sumline.textContent = h.length ? '= ' + h.map((x, i) => i ? (x < 0 ? M + ' ' + fa(x) : '+ ' + dez(x)) : f(x)).join(' ') : '';
+  const tk = JSON.stringify([h, ev, S.phase]);
+  if (tk !== lastTable) {
+    lastTable = tk;
+    el.hand.innerHTML = !h.length ? '<p class="nohand">Noch keine Karten auf der Hand</p>' : h.map((v, i) => card(v, (!done && ev.op === 'take' && i === ev.idx) ? 'mark' : (i === S.newIdx ? 'new' : ''))).join('');
+    const pre = done ? '' : S.newHand ? 'Du bekommst neue Karten für dieses Level. ' : S.cleared ? (LEVELS[S.lv - 1].bonus ? 'Deine Hand war voll. Du bekommst neue Karten. ' : 'Deine Hand war voll. Du legst alle Karten ab und fängst wieder bei 0 an. ') : '';
+    if (ev.op === 'draw') {
+      el.event.innerHTML = done ? '<span class="tag">Gezogen</span><div style="height:calc(var(--cw)*1.4);width:var(--cw)"></div>' : '<span class="tag">Du ziehst</span>' + card(ev.v, 'new');
+      el.story.innerHTML = pre + 'Du ziehst die Karte <b>' + f(ev.v) + '</b>. Sie kommt zu deinen Karten dazu.';
+    } else {
+      el.event.innerHTML = '<span class="tag take">Weggenommen</span>' + (done ? card(ev.v) : '<div style="height:calc(var(--cw)*1.4);width:var(--cw);border:2px dashed #1b5463;border-radius:10px"></div>');
+      el.story.innerHTML = pre + 'Dir wird die Karte <b>' + f(ev.v) + '</b> weggenommen.';
+    }
+  }
+  const sol = solution(ev);
+  el.eq.innerHTML = ORDER.map(k => {
+    let t, empty = false;
+    if (done) t = sol[k];
+    else {
+      const v = S.sl[k];
+      if (!v) { t = '?'; empty = true; }
+      else if (k === 'op') t = v === '-' ? M : '+';
+      else { t = v.replace('-', M); if (k === 'b' && v.length > 1 && v[0] === '-') t = '(' + t + ')'; }
+    }
+    const cls = 'slot' + (k === 'op' ? ' op' : '') + (!done && S.cur === k ? ' cur' : '') + (done ? ' ok' : S.bad.includes(k) ? ' bad' : '');
+    return (k === 'r' ? '<span class="is">=</span>' : '') + '<button class="' + cls + '" data-s="' + k + '" aria-label="' + LAB[k] + ': ' + t + '"><span class="box' + (empty ? ' empty' : '') + '">' + t + '</span><span class="lab">' + LAB[k] + '</span></button>';
+  }).join('');
+  el.go.textContent = S.up && done ? 'Weiter zu ' + lvName(S.lv + 1) : done ? 'Weiter' : 'Prüfen';
+  el.go.classList.toggle('next', done);
+  const L = LEVELS[S.lv - 1];
+  el.lvdesc.innerHTML = '<b>' + (L.bonus ? lvName(S.lv) : 'Level ' + S.lv + ' von ' + NORMAL) + ': ' + L.name + '.</b> ' + L.desc;
+  const komma = L.bonus && L.komma !== false;
+  $('comma').hidden = !komma;
+  el.hint.style.gridColumn = komma ? 'span 1' : 'span 2';
+  el.levels.querySelectorAll('[data-lv]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.lv === S.lv)));
+  el.prog.textContent = S.lv < NL ? 'Richtig am Stück:' : 'Richtig am Stück: ' + S.streak + (S.best > S.streak ? ' (Rekord ' + S.best + ')' : '');
+  el.dots.hidden = S.lv >= NL;
+  el.dots.innerHTML = Array.from({ length: STREAK }, (_, i) => '<i class="' + (i < S.streak ? 'on' : '') + '"></i>').join('');
+  el.done.classList.toggle('show', S.up && done);
+  el.done.innerHTML = S.up && done ? STREAK + ' richtig am Stück! ' + (S.lv + 1 > NORMAL ? 'Du hast ein Bonuslevel freigeschaltet. ' : 'Jetzt wird es etwas schwerer. ') + lvName(S.lv + 1) + ': ' + LEVELS[S.lv].name + '.' : '';
+  const coach = !done && coachOn() || (done && S.phase === 'ok' && el.coach.dataset.on === '1');
+  el.hint.hidden = !done && coachOn();
+  renderCoach(coach);
+  el.line.classList.toggle('glow', coach && !done && S.cur === 'r');
+  drawLine();
+}
+
+function expected(k) {
+  const ev = S.ev;
+  return { a: dez(ev.start), op: ev.op === 'draw' ? '+' : '-', b: dez(ev.v), r: dez(ev.res) }[k];
+}
+const typ = v => (v < 0 ? 'erst <b>' + M + '</b>, dann <b>' + fa(v) + '</b>' : '<b>' + dez(v) + '</b>');
+
+function renderCoach(on) {
+  el.coach.hidden = !on;
+  el.score.classList.remove('glow'); el.event.classList.remove('glow');
+  if (!on) return;
+  const ev = S.ev, k = S.cur, n = fa(ev.v), first = !(S.seen[typeOf(ev)] || 0);
+  if (S.phase !== 'ask') {
+    el.coach.innerHTML = 'Super! <b>' + fullText(ev) + '</b>. Du hast jetzt <b>' + f(ev.res) + '</b> Punkte. Drücke <b>' + (S.up ? 'Weiter zu ' + lvName(S.lv + 1) : 'Weiter') + '</b>.';
+    return;
+  }
+  const v = S.sl[k], exp = expected(k);
+  const oops = v && v !== '-' && v !== exp && v.replace('-', '').length >= exp.replace('-', '').length ? '<span class="oops">Das passt noch nicht. Lösche mit ⌫.</span>' : '';
+  let t;
+  if (k === 'a') {
+    el.score.classList.add('glow');
+    t = !S.hand.length ? 'Du hast keine Karten, also <b>0</b> Punkte. Die Rechnung fängt immer mit deinen Punkten an. Tippe <b>0</b>.'
+      : 'Die Rechnung fängt mit deinen Punkten an. Oben steht: <b>' + f(ev.start) + '</b>. Tippe ' + typ(ev.start) + '.';
+  } else if (k === 'op') {
+    el.event.classList.add('glow');
+    t = ev.op === 'draw' ? 'Du ziehst eine Karte. Sie kommt <b>dazu</b>. Dazu heißt <b>+</b>. Tippe <b>+</b>.' : 'Eine Karte wird dir <b>weggenommen</b>. Wegnehmen heißt <b>' + M + '</b>. Tippe <b>' + M + '</b>.';
+  } else if (k === 'b') {
+    el.event.classList.add('glow');
+    t = ev.v > 0 ? 'Jetzt kommt die Karte: <b>' + dez(ev.v) + '</b>. Tippe ' + typ(ev.v) + '.'
+      : 'Jetzt kommt die Karte. Sie ist rot' + (first ? ', rote Karten sind <b>Minuspunkte</b>' : '') + ': <b>' + f(ev.v) + '</b>. Tippe ' + typ(ev.v) + '. Die Klammer setzt das Spiel von allein.';
+  } else {
+    const a = f(ev.start);
+    if (ev.op === 'draw' && ev.v > 0) t = 'Rechne ' + a + ' + ' + n + ': Auf dem Zahlenstrahl gehst du <b>' + n + ' nach rechts</b>.';
+    else if (ev.op === 'take' && ev.v > 0) t = 'Rechne ' + a + ' ' + M + ' ' + n + ': Auf dem Zahlenstrahl gehst du <b>' + n + ' nach links</b>.';
+    else if (ev.op === 'draw') t = '<b>+ (' + M + n + ')</b> wird zu <b>' + M + ' ' + n + '</b>: Eine Minuskarte dazu, also weniger Punkte. Gehe <b>' + n + ' nach links</b>.';
+    else t = '<b>' + M + ' (' + M + n + ')</b> wird zu <b>+ ' + n + '</b>: Eine Minuskarte weg, also mehr Punkte. Gehe <b>' + n + ' nach rechts</b>.';
+    t += ' Tippe das Ergebnis und drücke <b>Prüfen</b>.';
+  }
+  el.coach.innerHTML = '<span class="step">Schritt ' + (ORDER.indexOf(k) + 1) + ' von 4: ' + LAB[k] + '</span>' + oops + t;
+}
+
+function drawLine() {
+  const s = el.nl, W = s.clientWidth, H = s.clientHeight;
+  if (!W) return;
+  const ev = S.ev, pad = 18, y = H - 44;
+  const L = lim(), tick = L / 20, every = W < 520 ? L / 2 : L / 4;
+  const x = v => pad + (v + L) / (2 * L) * (W - 2 * pad);
+  let g = '<line x1="' + (pad - 8) + '" y1="' + y + '" x2="' + (W - pad + 10) + '" y2="' + y + '" stroke="#b9d2d6" stroke-width="2"/>';
+  for (let v = -L; v <= L; v += tick) {
+    const big = v % every === 0;
+    g += '<line x1="' + x(v) + '" x2="' + x(v) + '" y1="' + (y - (big ? 9 : 5)) + '" y2="' + (y + (big ? 9 : 5)) + '" stroke="' + (v === 0 ? '#fff' : '#b9d2d6') + '" stroke-width="' + (v === 0 ? 3 : big ? 2 : 1) + '"/>';
+    if (big) g += '<text x="' + x(v) + '" y="' + (y + 28) + '" text-anchor="middle" font-size="14" fill="' + (v < 0 ? '#ffb3aa' : v > 0 ? '#a9c8ff' : '#fff') + '">' + f(v) + '</text>';
+  }
+  const show = S.shown || S.phase !== 'ask';
+  const a = ev.start, b = ev.res;
+  if (show && a !== b) {
+    const x1 = x(a), x2 = x(b), top = y - Math.min(64, 18 + Math.abs(x2 - x1) * .35);
+    g += '<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffc83d"/></marker></defs>';
+    g += '<path d="M' + x1 + ' ' + (y - 6) + ' Q ' + ((x1 + x2) / 2) + ' ' + (2 * top - y) + ' ' + x2 + ' ' + (y - 6) + '" fill="none" stroke="#ffc83d" stroke-width="3" marker-end="url(#ah)"/>';
+    g += '<text x="' + ((x1 + x2) / 2) + '" y="' + (top - 6) + '" text-anchor="middle" font-size="15" font-weight="700" fill="#ffc83d">' + (b > a ? '+' + dez(r2(b - a)) : M + dez(r2(a - b))) + '</text>';
+  }
+  g += '<circle cx="' + x(a) + '" cy="' + y + '" r="8" fill="#ffc83d" stroke="#0a2f39" stroke-width="3"/>';
+  if (S.phase !== 'ask') g += '<circle cx="' + x(b) + '" cy="' + y + '" r="8" fill="#3ccf7a" stroke="#0a2f39" stroke-width="3"/>';
+  s.innerHTML = g;
+  el.lineInfo.textContent = 'Start bei ' + f(a) + (show ? ', Sprung nach ' + (b > a ? 'rechts' : b < a ? 'links' : 'nirgends') : '');
+}
+const ro = new ResizeObserver(drawLine);
+ro.observe(el.nl);
+
+// ---- Spielablauf ------------------------------------------------------
+function newRound() {
+  if (S.up) enterLevel(Math.min(NL, S.lv + 1));
+  S.ev = makeEvent(); S.sl = { a: '', op: '', b: '', r: '' }; S.cur = 'a'; S.bad = []; S.wrong = 0; S.phase = 'ask'; S.shown = false;
+  el.fb.className = 'fb'; el.fb.textContent = '';
+  render();
+  S.newIdx = -1; S.newHand = false;
+}
+
+function apply() {
+  const ev = S.ev;
+  if (ev.op === 'draw') { S.hand.push(ev.v); S.newIdx = S.hand.length - 1; }
+  else { S.hand.splice(ev.idx, 1); S.newIdx = -1; }
+}
+
+const num = k => (/^-?\d+(,\d+)?$/.test(S.sl[k]) ? parseFloat(S.sl[k].replace(',', '.')) : null);
+const rechnungOk = () => num('a') === S.ev.start && S.sl.op === expected('op') && num('b') === S.ev.v;
+
+function check() {
+  if (S.phase !== 'ask') { newRound(); return; }
+  const ev = S.ev, r = rule(ev), ty = typeOf(ev);
+  const empty = ORDER.filter(k => k === 'op' ? !S.sl.op : num(k) === null);
+  if (empty.length) {
+    S.bad = empty; S.cur = empty[0];
+    el.fb.className = 'fb bad';
+    el.fb.textContent = 'Fülle alle vier Felder aus: ' + empty.map(k => LAB[k]).join(', ') + '.';
+    return render();
+  }
+  const bad = [], msg = [];
+  if (num('a') !== ev.start) { bad.push('a'); msg.push('Fang mit deinen Punkten vorher an: <b>' + f(ev.start) + '</b>.'); }
+  if (S.sl.op !== expected('op')) { bad.push('op'); msg.push(ev.op === 'draw' ? 'Eine Karte kommt dazu, also <b>+</b>.' : 'Eine Karte wird weggenommen, also <b>' + M + '</b>.'); }
+  if (num('b') !== ev.v) { bad.push('b'); msg.push('Schreibe die Karte so, wie sie heißt: <b>' + fp(ev.v) + '</b>.'); }
+  if (num('r') !== ev.res) {
+    bad.push('r');
+    if (bad.length === 1) { msg.push('Deine Rechnung stimmt, aber das Ergebnis nicht. ' + r[0] + ' ' + r[1]); S.shown = true; }
+    else msg.push('Rechne danach das Ergebnis neu aus.');
+  }
+  if (!bad.length) {
+    el.coach.dataset.on = coachOn() ? '1' : '0';
+    S.tries++; S.phase = 'ok'; S.bad = []; apply();
+    S.seen[ty] = (S.seen[ty] || 0) + 1;
+    if (S.wrong === 0) { S.right++; S.streak++; S.best = Math.max(S.best, S.streak); if (S.streak >= STREAK && S.lv < NL) S.up = true; }
+    el.fb.className = 'fb ok';
+    el.fb.innerHTML = el.coach.dataset.on === '1' ? '' : 'Richtig! ' + r[0] + ' ' + r[1];
+    return render();
+  }
+  S.wrong++; S.streak = 0; S.seen[ty] = 0;
+  if (S.wrong === 1) {
+    S.bad = bad; S.cur = bad[0];
+    el.fb.className = 'fb bad';
+    el.fb.innerHTML = 'Noch nicht. ' + msg.join(' ') + ' Versuch es noch einmal.';
+  } else {
+    S.tries++; S.phase = 'shown'; S.bad = []; apply();
+    el.fb.className = 'fb bad';
+    el.fb.innerHTML = 'Die Rechnung heißt <b>' + fullText(ev) + '</b>. ' + r[0] + ' ' + r[1];
+  }
+  render();
+}
+
+function key(k) {
+  if (k === 'go') return check();
+  if (k === 'hint') {
+    if (S.phase !== 'ask') return;
+    el.fb.className = 'fb';
+    if (rechnungOk()) { S.shown = true; const r = rule(S.ev); el.fb.innerHTML = 'Tipp: ' + r[0] + ' Schau auf den Zahlenstrahl.'; }
+    else el.fb.innerHTML = 'Tipp: Schreibe zuerst deine Punkte vorher. Kommt eine Karte dazu, rechnest du <b>+</b>. Wird eine Karte weggenommen, rechnest du <b>' + M + '</b>. Dann schreibst du die Karte, negative Karten in Klammern.';
+    return render();
+  }
+  if (S.phase !== 'ask') return;
+  const i = ORDER.indexOf(S.cur);
+  if (k === 'left') { S.cur = ORDER[Math.max(0, i - 1)]; return render(); }
+  if (k === 'right') { S.cur = ORDER[Math.min(3, i + 1)]; return render(); }
+  let c = S.cur;
+  const hasD = /\d/.test(S.sl[c]);
+  const toggle = () => { const v = S.sl[c]; S.sl[c] = v[0] === '-' ? v.slice(1) : '-' + v; };
+  if (/^\d$/.test(k)) {
+    if (c === 'op') c = S.cur = 'b';
+    const d = S.sl[c].replace('-', '');
+    if (d.includes(',') ? d.split(',')[1].length < 2 : d.length < 3) S.sl[c] += k;
+  } else if (k === ',') {
+    if (c === 'op') c = S.cur = 'b';
+    if (!S.sl[c].includes(',')) S.sl[c] += /\d$/.test(S.sl[c]) ? ',' : '0,';
+  } else if (k === '+' || k === '-') {
+    if (c === 'op' || (c === 'a' && hasD)) { S.sl.op = k; S.cur = 'b'; c = 'op'; }
+    else if (k === '-') toggle();
+    else if (S.sl[c][0] === '-') toggle();
+  } else if (k === '=') { S.cur = 'r'; }
+  else if (k === 'back') {
+    if (!S.sl[c] && i > 0) c = S.cur = ORDER[i - 1];
+    S.sl[c] = S.sl[c].slice(0, -1);
+  }
+  S.bad = S.bad.filter(x => x !== c);
+  // Mit Sprechblase: bei richtiger Eingabe automatisch ins nächste Feld
+  if (coachOn() && (c === 'a' || c === 'b') && S.cur === c && S.sl[c] === expected(c)) S.cur = ORDER[ORDER.indexOf(c) + 1];
+  render();
+}
+
+$('pad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) key(b.dataset.k); });
+el.eq.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b && S.phase === 'ask') { S.cur = b.dataset.s; render(); } });
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('header')) return;
+  const m = { ',': ',', '.': ',', '-': '-', [M]: '-', '+': '+', '=': '=', Backspace: 'back', ArrowLeft: 'left', ArrowRight: 'right' };
+  if (/^\d$/.test(e.key)) key(e.key);
+  else if (m[e.key]) { e.preventDefault(); key(m[e.key]); }
+  else if (e.key === 'Enter') { e.preventDefault(); key('go'); }
+});
+el.levels.innerHTML = LEVELS.map((L, i) => '<button data-lv="' + (i + 1) + '"' + (L.bonus ? ' class="bonus"' : '') + ' title="' + lvName(i + 1) + ': ' + L.name + '" aria-label="' + lvName(i + 1) + ': ' + L.name + '">' + (L.bonus ? 'B' + (i + 1 - NORMAL) : i + 1) + '</button>').join('') + '<button data-restart="1" class="restart">Neu starten</button>';
+el.levels.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.restart) { S = fresh(); lastTable = ''; }
+  else enterLevel(+b.dataset.lv);
+  newRound();
+});
+
+function start(saved) {
+  S = saved && saved.ev && saved.seen && typeof saved.lv === 'number' ? saved : fresh();
+  if (S.ev) render(); else newRound();
+}
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
