@@ -135,6 +135,10 @@ textarea::placeholder{color:rgba(0,0,0,.35);font-weight:400;letter-spacing:0}
         <button class="small" id="clear">Felder leeren</button>
       </div>
       <p class="top3" id="top3" hidden></p>
+      <div class="buttons">
+        <button class="small" data-msg="0">🕵️ Geheimnachricht 1</button>
+        <button class="small" data-msg="1">🕵️ Geheimnachricht 2</button>
+      </div>
       <p class="note">Ä, Ö, Ü und ß werden zu AE, OE, UE und SS. Zahlen und Zeichen bleiben gleich.</p>
     </section>
   </div>
@@ -367,6 +371,18 @@ function readAddress() {
   return true;
 }
 window.addEventListener("hashchange", readAddress);
+
+// ---- two ready-made secret messages for the frequency analysis (keys 5 and 19, solutions in the worksheet notes)
+const MESSAGES = [
+  "MJZYJ SFHM IJW XHMZQJ YWJKKJS BNW ZSX FR XUNJQUQFYE MNSYJW IJW PNWHMJ GWNSL GNYYJ IJNSJS GFQQ ZSI JYBFX EZ JXXJS RNY",
+  "BF DXEEXK WXK TEMXG LVANEX LMXAM XBGX DBLMX FBM ZXAXBFXG UKBXYXG WXK LVAENXLLXE WTSN EBXZM NGMXK WXF KHMXG MXIIBVA GXUXG WXK MKXIIX",
+];
+document.querySelectorAll("[data-msg]").forEach(b => b.addEventListener("click", () => {
+  geheim.value = MESSAGES[+b.dataset.msg];
+  lastSource = "geheim";
+  setKey(0);
+  setFreq(true);
+}));
 
 if (!readAddress()) setKey(0, { smooth: false });
 </script>
