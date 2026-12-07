@@ -91,7 +91,7 @@ textarea::placeholder{color:rgba(0,0,0,.35);font-weight:400;letter-spacing:0}
   <div class="main solo" id="main">
     <section class="wheelbox">
       <svg class="wheel" id="wheel" viewBox="-200 -200 400 400" role="slider" tabindex="0"
-           aria-label="Cäsar-Scheibe, Schlüssel" aria-valuemin="0" aria-valuemax="25" aria-valuenow="3">
+           aria-label="Cäsar-Scheibe, Schlüssel" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0">
         <g id="bars"></g>
         <circle class="ring-plain" r="198"/>
         <path class="amark" id="markPlain"/>
@@ -105,8 +105,8 @@ textarea::placeholder{color:rgba(0,0,0,.35);font-weight:400;letter-spacing:0}
         <g id="numbers"></g>
         <circle class="hub" r="92"/>
         <text class="hublab" y="-54">SCHLÜSSEL</text>
-        <text class="key" id="keyNum" y="2">3</text>
-        <text class="pair" id="pairTxt" y="56">A → D</text>
+        <text class="key" id="keyNum" y="2">0</text>
+        <text class="pair" id="pairTxt" y="56">A → A</text>
       </svg>
 
       <div class="legend">
@@ -149,9 +149,9 @@ const svg = document.getElementById("wheel");
 const NS = "http://www.w3.org/2000/svg";
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let key = 3;         // 0..25
-let target = 3;      // unbounded rotation target (letter units)
-let shown = 3;       // currently drawn rotation
+let key = 0;         // 0..25
+let target = 0;      // unbounded rotation target (letter units)
+let shown = 0;       // currently drawn rotation
 let lastSource = "klar";
 
 const mod = (n, m = N) => ((n % m) + m) % m;
@@ -368,7 +368,7 @@ function readAddress() {
 }
 window.addEventListener("hashchange", readAddress);
 
-if (!readAddress()) setKey(3, { smooth: false });
+if (!readAddress()) setKey(0, { smooth: false });
 </script>
 </body>
 </html>
