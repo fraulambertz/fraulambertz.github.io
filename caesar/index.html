@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cäsar-Scheibe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, for children: a secret-agent gadget, calm and clear
+   IDEA a real Caesar wheel: fixed outer ring (Klartext), turning inner ring (Geheimtext) carrying the
+        numbers 0–25, so the number that stands at A is the key; the key also large in the hub
+   PICTURE the wheel fills the screen; the hub shows the key as one huge number plus the pair "A → D"
+   COLOUR white page, light-blue outer ring, red inner ring with a pale number band, blue hub with a white key
+   TYPE Atkinson Hyperlegible Next (the school worksheets' face), 800 for letters and the key
+   LAYOUT wheel alone, centred; a hidden button (bottom right) opens the text fields beside / below it */
+:root{color-scheme:light;--bg:#fff;--rim:#c9d3ea;--ink:#12203f;--soft:#56627f;
+  --plain:#dce8ff;--plainink:#12306e;--plainsep:#b3c8f0;
+  --code:#d63a30;--codeink:#fff;--codesep:#a92a22;
+  --num:#ffe3e0;--numink:#8f1d17;--hub:#1d4fd1;--hubdark:#12306e;--key:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:17px/1.5 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif}
+button,textarea{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:18px max(16px,3vw) 28px}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0 0 4px}
+.intro{margin:0 0 18px;color:var(--soft)}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:center}
+@media (max-width:820px){.main{grid-template-columns:1fr}}
+.main.solo{grid-template-columns:1fr}
+.main.solo .texts{display:none}
+
+/* wheel */
+.wheelbox{display:grid;justify-items:center;gap:14px}
+svg.wheel{width:min(100%,540px,64vh);height:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;display:block;border-radius:50%}
+svg.wheel.drag{cursor:grabbing}
+svg.wheel:focus-visible{outline:4px solid var(--hubdark);outline-offset:6px}
+.ring-plain{fill:var(--plain);stroke:var(--plainsep);stroke-width:3}
+.ring-code{fill:var(--code)}
+.ring-num{fill:var(--num)}
+.hub{fill:var(--hub)}
+.sep-plain{stroke:var(--plainsep);stroke-width:1.5}
+.sep-code{stroke:var(--codesep);stroke-width:1.5}
+.lp{fill:var(--plainink);font-weight:800;font-size:19px}
+.lc{fill:var(--codeink);font-weight:800;font-size:19px}
+.ln{fill:var(--numink);font-weight:800;font-size:14px}
+text{text-anchor:middle;dominant-baseline:central;font-family:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif}
+.amark{fill:var(--hub)}
+.lp.a,.lc.a{fill:#fff}
+.hublab{fill:#c8d6ff;font-size:14px;font-weight:700;letter-spacing:.08em}
+.key{fill:var(--key);font-size:84px;font-weight:800}
+.pair{fill:#fff;font-size:22px;font-weight:800}
+.legend{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;color:var(--soft);font-size:15px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:18px;height:18px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
+.controls{display:flex;gap:12px;align-items:center}
+.btn{min-width:64px;min-height:56px;border-radius:14px;border:0;background:var(--hub);color:#fff;font-size:28px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 var(--hubdark);touch-action:manipulation}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--hubdark)}
+.btn:focus-visible,.small:focus-visible,textarea:focus-visible{outline:3px solid var(--hubdark);outline-offset:2px}
+
+/* text */
+.texts{display:grid;gap:16px;align-content:start}
+.field{display:grid;gap:6px}
+.field label{font-weight:700;display:flex;align-items:center;gap:10px}
+.field label i{width:16px;height:16px;border-radius:50%;display:inline-block}
+textarea{width:100%;min-height:110px;resize:vertical;border-radius:14px;border:3px solid transparent;padding:12px 14px;font-size:22px;font-weight:700;letter-spacing:.06em;line-height:1.4}
+#klar{background:var(--plain);color:var(--plainink);border-color:var(--plainsep)}
+#geheim{background:var(--num);color:var(--numink);border-color:#f3b3ac}
+.secret{position:fixed;right:10px;bottom:10px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--soft);font-size:20px;cursor:pointer;opacity:.18;transition:opacity .2s}
+.secret:hover,.secret:focus-visible,.secret[aria-expanded=true]{opacity:.8}
+.secret:focus-visible{outline:3px solid var(--hubdark);outline-offset:2px}
+textarea::placeholder{color:rgba(0,0,0,.35);font-weight:400;letter-spacing:0}
+.arrow{text-align:center;color:var(--soft);font-size:15px;margin:-6px 0}
+.small{justify-self:start;border:2px solid var(--rim);background:transparent;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;color:var(--soft)}
+.note{color:var(--soft);font-size:14px;margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔐 Cäsar-Scheibe</h1>
+  <p class="intro">Dreh den roten Ring. Die Zahl bei A ist der Schlüssel.</p>
+
+  <div class="main solo" id="main">
+    <section class="wheelbox">
+      <svg class="wheel" id="wheel" viewBox="-200 -200 400 400" role="slider" tabindex="0"
+           aria-label="Cäsar-Scheibe, Schlüssel" aria-valuemin="0" aria-valuemax="25" aria-valuenow="3">
+        <circle class="ring-plain" r="198"/>
+        <path class="amark" id="markPlain"/>
+        <g id="sepPlain"></g>
+        <g id="lettersPlain"></g>
+        <circle class="ring-code" r="150"/>
+        <circle class="ring-num" r="118"/>
+        <path class="amark" id="markCode"/>
+        <g id="sepCode"></g>
+        <g id="lettersCode"></g>
+        <g id="numbers"></g>
+        <circle class="hub" r="92"/>
+        <text class="hublab" y="-54">SCHLÜSSEL</text>
+        <text class="key" id="keyNum" y="2">3</text>
+        <text class="pair" id="pairTxt" y="56">A → D</text>
+      </svg>
+
+      <div class="legend">
+        <span><i style="background:var(--plain)"></i>außen: Klartext</span>
+        <span><i style="background:var(--code)"></i>innen: Geheimtext</span>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="minus" aria-label="Schlüssel um 1 kleiner">−</button>
+        <button class="btn" id="plus" aria-label="Schlüssel um 1 größer">+</button>
+      </div>
+    </section>
+
+    <section class="texts" id="texts">
+      <div class="field">
+        <label for="klar"><i style="background:var(--plain)"></i>Klartext</label>
+        <textarea id="klar" placeholder="Schreib hier deine Nachricht …" spellcheck="false" autocomplete="off"></textarea>
+      </div>
+      <div class="arrow" aria-hidden="true">⬇ verschlüsseln &nbsp;·&nbsp; entschlüsseln ⬆</div>
+      <div class="field">
+        <label for="geheim"><i style="background:var(--num)"></i>Geheimtext</label>
+        <textarea id="geheim" placeholder="… oder hier eine Geheimnachricht." spellcheck="false" autocomplete="off"></textarea>
+      </div>
+      <button class="small" id="clear">Felder leeren</button>
+      <p class="note">Ä, Ö, Ü und ß werden zu AE, OE, UE und SS. Zahlen und Zeichen bleiben gleich.</p>
+    </section>
+  </div>
+</div>
+
+<button class="secret" id="secret" aria-expanded="false" aria-controls="texts" aria-label="Textfelder zeigen">✎</button>
+
+<script>
+const N = 26, STEP = 360 / N, ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const R_PLAIN = 174, R_CODE = 134, R_NUM = 105;   // radius of letters / numbers
+const svg = document.getElementById("wheel");
+const NS = "http://www.w3.org/2000/svg";
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let key = 3;         // 0..25
+let target = 3;      // unbounded rotation target (letter units)
+let shown = 3;       // currently drawn rotation
+let lastSource = "klar";
+
+const mod = (n, m = N) => ((n % m) + m) % m;
+const pos = (deg, r) => { const a = deg * Math.PI / 180; return [r * Math.sin(a), -r * Math.cos(a)]; };
+const f = n => n.toFixed(2);
+
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  parent.appendChild(e);
+  return e;
+}
+
+function wedge(deg, r1, r2) {
+  const a = deg - STEP / 2, b = deg + STEP / 2;
+  const [x1, y1] = pos(a, r2), [x2, y2] = pos(b, r2), [x3, y3] = pos(b, r1), [x4, y4] = pos(a, r1);
+  return `M${f(x1)} ${f(y1)}A${r2} ${r2} 0 0 1 ${f(x2)} ${f(y2)}L${f(x3)} ${f(y3)}A${r1} ${r1} 0 0 0 ${f(x4)} ${f(y4)}Z`;
+}
+
+// build the fixed outer ring and the turning inner ring (letters + numbers 0–25)
+const gSepP = document.getElementById("sepPlain"), gSepC = document.getElementById("sepCode");
+const gLetP = document.getElementById("lettersPlain"), gLetC = document.getElementById("lettersCode");
+const gNum = document.getElementById("numbers");
+const codeEls = [], numEls = [], codeSeps = [];
+for (let i = 0; i < N; i++) {
+  const [x1, y1] = pos((i + .5) * STEP, 150), [x2, y2] = pos((i + .5) * STEP, 198);
+  el("line", { x1: f(x1), y1: f(y1), x2: f(x2), y2: f(y2), class: "sep-plain" }, gSepP);
+  const [x, y] = pos(i * STEP, R_PLAIN);
+  const t = el("text", { x: f(x), y: f(y), class: i === 0 ? "lp a" : "lp" }, gLetP); t.textContent = ABC[i];
+  codeSeps.push(el("line", { class: "sep-code" }, gSepC));
+  const c = el("text", { class: i === 0 ? "lc a" : "lc" }, gLetC); c.textContent = ABC[i]; codeEls.push(c);
+  const n = el("text", { class: "ln" }, gNum); n.textContent = i; numEls.push(n);
+}
+document.getElementById("markPlain").setAttribute("d", wedge(0, 150, 198));
+const markCode = document.getElementById("markCode");
+
+function drawInner() {
+  for (let i = 0; i < N; i++) {
+    const a = (i - shown) * STEP;
+    const [x, y] = pos(a, R_CODE);
+    codeEls[i].setAttribute("x", f(x)); codeEls[i].setAttribute("y", f(y));
+    const [nx, ny] = pos(a, R_NUM);
+    numEls[i].setAttribute("x", f(nx)); numEls[i].setAttribute("y", f(ny));
+    const [x1, y1] = pos(a + STEP / 2, 92), [x2, y2] = pos(a + STEP / 2, 150);
+    codeSeps[i].setAttribute("x1", f(x1)); codeSeps[i].setAttribute("y1", f(y1));
+    codeSeps[i].setAttribute("x2", f(x2)); codeSeps[i].setAttribute("y2", f(y2));
+  }
+  markCode.setAttribute("d", wedge(-shown * STEP, 118, 150));
+}
+
+function drawKey() {
+  document.getElementById("keyNum").textContent = key;
+  document.getElementById("pairTxt").textContent = `A → ${ABC[key]}`;
+  svg.setAttribute("aria-valuenow", key);
+  svg.setAttribute("aria-valuetext", `Schlüssel ${key}: A wird zu ${ABC[key]}`);
+}
+
+let anim = 0;
+function animate() {
+  cancelAnimationFrame(anim);
+  const tick = () => {
+    const d = target - shown;
+    if (reduceMotion || Math.abs(d) < 0.01) { shown = target; drawInner(); return; }
+    shown += d * 0.22; drawInner(); anim = requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+function setKey(k, { smooth = true } = {}) {
+  // move the target by the shortest way to the new key
+  const diff = mod(k - mod(target)) > N / 2 ? mod(k - mod(target)) - N : mod(k - mod(target));
+  target = Math.round(target) + diff;
+  key = mod(k);
+  drawKey(); convert();
+  if (smooth) animate(); else { shown = target; drawInner(); }
+}
+
+// ---- dragging the inner ring
+function angleOf(ev) {
+  const r = svg.getBoundingClientRect();
+  const x = ev.clientX - (r.left + r.width / 2), y = ev.clientY - (r.top + r.height / 2);
+  return { deg: Math.atan2(x, -y) * 180 / Math.PI, dist: Math.hypot(x, y) / (r.width / 2) * 200 };
+}
+let drag = null;
+svg.addEventListener("pointerdown", ev => {
+  const a = angleOf(ev);
+  if (a.dist > 150) return;                       // only the inner ring turns
+  drag = { start: a.deg, from: shown, moved: false, x: ev.clientX, y: ev.clientY };
+  cancelAnimationFrame(anim);
+  svg.setPointerCapture(ev.pointerId);
+});
+svg.addEventListener("pointermove", ev => {
+  if (!drag) return;
+  if (!drag.moved && Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) < 6) return;
+  drag.moved = true; svg.classList.add("drag");
+  const now = angleOf(ev).deg;
+  const d = ((now - drag.start + 540) % 360) - 180;
+  shown = drag.from - d / STEP;
+  drag.from = shown; drag.start = now;
+  target = shown;
+  const k = mod(Math.round(shown));
+  if (k !== key) { key = k; drawKey(); convert(); }
+  drawInner();
+});
+function endDrag() {
+  if (!drag) return;
+  svg.classList.remove("drag");
+  if (drag.moved) {
+    target = Math.round(shown); key = mod(target);
+    drawKey(); convert(); animate();
+  } else animate();
+  drag = null;
+}
+svg.addEventListener("pointerup", endDrag);
+svg.addEventListener("pointercancel", endDrag);
+
+svg.addEventListener("keydown", ev => {
+  if (ev.key === "ArrowRight" || ev.key === "ArrowUp" || ev.key === "+") { setKey(key + 1); ev.preventDefault(); }
+  else if (ev.key === "ArrowLeft" || ev.key === "ArrowDown" || ev.key === "-") { setKey(key - 1); ev.preventDefault(); }
+});
+document.getElementById("plus").addEventListener("click", () => setKey(key + 1));
+document.getElementById("minus").addEventListener("click", () => setKey(key - 1));
+
+// ---- text fields (hidden until the small ✎ button is pressed)
+const klar = document.getElementById("klar"), geheim = document.getElementById("geheim");
+const main = document.getElementById("main"), secret = document.getElementById("secret");
+secret.addEventListener("click", () => {
+  const open = main.classList.toggle("solo") === false;
+  secret.setAttribute("aria-expanded", open);
+  secret.setAttribute("aria-label", open ? "Textfelder verstecken" : "Textfelder zeigen");
+  if (open) klar.focus();
+});
+function shift(text, k) {
+  return text.toUpperCase()
+    .replace(/Ä/g, "AE").replace(/Ö/g, "OE").replace(/Ü/g, "UE").replace(/ẞ|ß/g, "SS")
+    .replace(/[A-Z]/g, ch => ABC[mod(ABC.indexOf(ch) + k)]);
+}
+function convert() {
+  if (lastSource === "klar") geheim.value = shift(klar.value, key);
+  else klar.value = shift(geheim.value, -key);
+}
+klar.addEventListener("input", () => { lastSource = "klar"; convert(); });
+geheim.addEventListener("input", () => { lastSource = "geheim"; convert(); });
+document.getElementById("clear").addEventListener("click", () => { klar.value = ""; geheim.value = ""; lastSource = "klar"; klar.focus(); });
+
+setKey(3, { smooth: false });
+</script>
+</body>
+</html>
