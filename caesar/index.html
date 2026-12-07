@@ -18,7 +18,7 @@
 :root{color-scheme:light;--bg:#fff;--rim:#c9d3ea;--ink:#12203f;--soft:#56627f;
   --plain:#dce8ff;--plainink:#12306e;--plainsep:#b3c8f0;
   --code:#d63a30;--codeink:#fff;--codesep:#a92a22;
-  --num:#ffe3e0;--numink:#8f1d17;--hub:#1d4fd1;--hubdark:#12306e;--key:#fff}
+  --num:#ffe3e0;--codemax:#8f1d17;--numink:#8f1d17;--hub:#1d4fd1;--hubdark:#12306e;--key:#fff}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);
@@ -68,12 +68,18 @@ text{text-anchor:middle;dominant-baseline:central;font-family:"Atkinson Hyperleg
 textarea{width:100%;min-height:110px;resize:vertical;border-radius:14px;border:3px solid transparent;padding:12px 14px;font-size:22px;font-weight:700;letter-spacing:.06em;line-height:1.4}
 #klar{background:var(--plain);color:var(--plainink);border-color:var(--plainsep)}
 #geheim{background:var(--num);color:var(--numink);border-color:#f3b3ac}
-.secret{position:fixed;right:10px;bottom:10px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--soft);font-size:20px;cursor:pointer;opacity:.18;transition:opacity .2s}
+.secret{display:block;margin:0 max(16px,3vw) 12px auto;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--soft);font-size:20px;cursor:pointer;opacity:.18;transition:opacity .2s}
 .secret:hover,.secret:focus-visible,.secret[aria-expanded=true]{opacity:.8}
 .secret:focus-visible{outline:3px solid var(--hubdark);outline-offset:2px}
 textarea::placeholder{color:rgba(0,0,0,.35);font-weight:400;letter-spacing:0}
 .arrow{text-align:center;color:var(--soft);font-size:15px;margin:-6px 0}
-.small{justify-self:start;border:2px solid var(--rim);background:transparent;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;color:var(--soft)}
+.bar{stroke:var(--code);stroke-width:12}
+.bar.max{stroke:var(--codemax)}
+.cnt{fill:var(--numink);font-weight:800;font-size:14px}
+.buttons{display:flex;gap:10px;flex-wrap:wrap}
+.small[aria-pressed=true]{background:var(--code);border-color:var(--code);color:#fff}
+.top3{margin:0;font-weight:700;color:var(--numink)}
+.small{border:2px solid var(--rim);background:transparent;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;color:var(--soft)}
 .note{color:var(--soft);font-size:14px;margin:0}
 </style>
 </head>
@@ -86,6 +92,7 @@ textarea::placeholder{color:rgba(0,0,0,.35);font-weight:400;letter-spacing:0}
     <section class="wheelbox">
       <svg class="wheel" id="wheel" viewBox="-200 -200 400 400" role="slider" tabindex="0"
            aria-label="Cäsar-Scheibe, Schlüssel" aria-valuemin="0" aria-valuemax="25" aria-valuenow="3">
+        <g id="bars"></g>
         <circle class="ring-plain" r="198"/>
         <path class="amark" id="markPlain"/>
         <g id="sepPlain"></g>
@@ -123,7 +130,11 @@ textarea::placeholder{color:rgba(0,0,0,.35);font-weight:400;letter-spacing:0}
         <label for="geheim"><i style="background:var(--num)"></i>Geheimtext</label>
         <textarea id="geheim" placeholder="… oder hier eine Geheimnachricht." spellcheck="false" autocomplete="off"></textarea>
       </div>
-      <button class="small" id="clear">Felder leeren</button>
+      <div class="buttons">
+        <button class="small" id="freq" aria-pressed="false">📊 Häufigkeit</button>
+        <button class="small" id="clear">Felder leeren</button>
+      </div>
+      <p class="top3" id="top3" hidden></p>
       <p class="note">Ä, Ö, Ü und ß werden zu AE, OE, UE und SS. Zahlen und Zeichen bleiben gleich.</p>
     </section>
   </div>
@@ -189,6 +200,7 @@ function drawInner() {
     codeSeps[i].setAttribute("x2", f(x2)); codeSeps[i].setAttribute("y2", f(y2));
   }
   markCode.setAttribute("d", wedge(-shown * STEP, 118, 150));
+  if (freqOn) drawBars();
 }
 
 function drawKey() {
@@ -222,7 +234,7 @@ function setKey(k, { smooth = true } = {}) {
 function angleOf(ev) {
   const r = svg.getBoundingClientRect();
   const x = ev.clientX - (r.left + r.width / 2), y = ev.clientY - (r.top + r.height / 2);
-  return { deg: Math.atan2(x, -y) * 180 / Math.PI, dist: Math.hypot(x, y) / (r.width / 2) * 200 };
+  return { deg: Math.atan2(x, -y) * 180 / Math.PI, dist: Math.hypot(x, y) / (r.width / 2) * vbHalf };
 }
 let drag = null;
 svg.addEventListener("pointerdown", ev => {
@@ -268,9 +280,8 @@ document.getElementById("minus").addEventListener("click", () => setKey(key - 1)
 const klar = document.getElementById("klar"), geheim = document.getElementById("geheim");
 const main = document.getElementById("main"), secret = document.getElementById("secret");
 secret.addEventListener("click", () => {
-  const open = main.classList.toggle("solo") === false;
-  secret.setAttribute("aria-expanded", open);
-  secret.setAttribute("aria-label", open ? "Textfelder verstecken" : "Textfelder zeigen");
+  const open = main.classList.contains("solo");
+  openPanel(open);
   if (open) klar.focus();
 });
 function shift(text, k) {
@@ -286,7 +297,78 @@ klar.addEventListener("input", () => { lastSource = "klar"; convert(); });
 geheim.addEventListener("input", () => { lastSource = "geheim"; convert(); });
 document.getElementById("clear").addEventListener("click", () => { klar.value = ""; geheim.value = ""; lastSource = "klar"; klar.focus(); });
 
-setKey(3, { smooth: false });
+
+// ---- frequency analysis: bars outside the disc, one per red letter, turning with the ring
+const gBars = document.getElementById("bars");
+const barEls = [], cntEls = [];
+for (let i = 0; i < N; i++) {
+  barEls.push(el("line", { class: "bar" }, gBars));
+  const t = el("text", { class: "cnt" }, gBars); cntEls.push(t);
+}
+const BAR_MAX = 44;
+let vbHalf = 200, freqOn = false, counts = new Array(N).fill(0);
+const freqBtn = document.getElementById("freq"), top3 = document.getElementById("top3");
+
+function countLetters() {
+  counts = new Array(N).fill(0);
+  for (const ch of shift(geheim.value, 0)) { const i = ABC.indexOf(ch); if (i >= 0) counts[i]++; }
+}
+function drawBars() {
+  const max = Math.max(...counts);
+  for (let i = 0; i < N; i++) {
+    const c = counts[i], a = (i - shown) * STEP;
+    const len = max ? c / max * BAR_MAX : 0;
+    const [x1, y1] = pos(a, 202), [x2, y2] = pos(a, 202 + len), [tx, ty] = pos(a, 202 + len + 9);
+    barEls[i].setAttribute("x1", f(x1)); barEls[i].setAttribute("y1", f(y1));
+    barEls[i].setAttribute("x2", f(x2)); barEls[i].setAttribute("y2", f(y2));
+    barEls[i].classList.toggle("max", c > 0 && c === max);
+    barEls[i].style.display = c ? "" : "none";
+    cntEls[i].setAttribute("x", f(tx)); cntEls[i].setAttribute("y", f(ty));
+    cntEls[i].textContent = c || "";
+  }
+}
+function updateFreq() {
+  countLetters();
+  const show = freqOn && counts.some(c => c);
+  gBars.style.display = show ? "" : "none";
+  vbHalf = show ? 264 : 200;
+  svg.setAttribute("viewBox", `${-vbHalf} ${-vbHalf} ${2 * vbHalf} ${2 * vbHalf}`);
+  if (show) drawBars();
+  const best = counts.map((c, i) => [c, i]).filter(([c]) => c).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 3);
+  top3.hidden = !show;
+  top3.textContent = show ? "Am häufigsten im Geheimtext: " + best.map(([c, i]) => `${ABC[i]} ${c}×`).join(" · ") : "";
+}
+function setFreq(on) {
+  freqOn = on;
+  freqBtn.setAttribute("aria-pressed", on);
+  updateFreq();
+}
+freqBtn.addEventListener("click", () => setFreq(!freqOn));
+klar.addEventListener("input", updateFreq);
+geheim.addEventListener("input", updateFreq);
+document.getElementById("clear").addEventListener("click", updateFreq);
+
+// ---- address for QR codes: caesar/#geheim=DU%20BIST%20SPITZE opens a secret message
+function openPanel(open) {
+  main.classList.toggle("solo", !open);
+  secret.setAttribute("aria-expanded", open);
+  secret.setAttribute("aria-label", open ? "Textfelder verstecken" : "Textfelder zeigen");
+}
+function readAddress() {
+  const m = location.hash.match(/^#geheim=(.*)$/);
+  if (!m) return false;
+  let text = m[1].replace(/\+/g, " ");
+  try { text = decodeURIComponent(text); } catch (e) {}
+  geheim.value = shift(text, 0);
+  lastSource = "geheim";
+  openPanel(true);
+  setKey(0, { smooth: false });
+  setFreq(true);
+  return true;
+}
+window.addEventListener("hashchange", readAddress);
+
+if (!readAddress()) setKey(3, { smooth: false });
 </script>
 </body>
 </html>
