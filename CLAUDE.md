@@ -15,7 +15,10 @@ Statische Seite auf GitHub Pages: https://fraulambertz.github.io – ein Push au
 - Übersichtlich, nicht überladen: pro Bildschirm nur das, was gerade gebraucht wird;
   kurze Texte in einfacher Sprache; große Schrift und Schaltflächen.
 - Muss auf Handy, Tablet und Laptop funktionieren (auch mit Touch).
-- Neues Tool → Kachel auf der Startseite ergänzen.
+- Neues Tool → Kachel auf der Startseite ergänzen und vor `</body>` `<script src="../qr-knopf.js"></script>`
+  einbinden: `qr-knopf.js` setzt auf jeder Seite oben rechts einen kleinen Knopf (ab 600 px Breite), der die
+  Adresse der Seite groß als QR-Code zeigt (für den Beamer). Der Code wird im Browser erzeugt, kein fremder Dienst.
+  Die obere rechte Ecke (ca. 45 × 45 px) deshalb frei lassen.
 
 ## Testen
 - `python3 -m http.server 8000` im Repo, dann http://localhost:8000 öffnen; auf JS-Fehler achten.
