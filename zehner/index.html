@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zehnersprung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, for children: calm, friendly, one small step at a time
+   IDEA "erst bis zur 10, dann weiter": the jump to the next ten as a strategy instead of counting
+   PICTURE a Zwanzigerfeld (2 x 10 points, Fünferstruktur) that fills or crosses out in two colours;
+           for big numbers a Rechenstrich with two jumps over the full ten
+   COLOUR sibling of the Plus-Minus-Kartenspiel: petrol felt, white boxes, blue start points,
+          sun-yellow for the jump to 10, pale yellow for the rest, red for taking away
+   TYPE Atkinson Hyperlegible Next (the school worksheets' face), 800 for numbers
+   LAYOUT laptop: task + picture left, keypad + progress right; phone: one column */
+:root{color-scheme:dark;--felt:#0d3b47;--felt2:#0a2f39;--rim:#1b5463;--ink:#f4f7f6;--soft:#b9d2d6;--card:#fffdf8;--cardink:#1d2a30;--pos:#1d5fd1;--neg:#d8322a;--sun:#ffc83d;--ok:#3ccf7a;--bad:#ff7a6b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--felt);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+html{touch-action:manipulation}   /* kein Doppeltipp-Zoom, auch nicht in den Lücken zwischen den Tasten */
+button{font:inherit;color:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.wrap{max-width:1180px;margin:0 auto;padding:18px max(16px,3vw) 28px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:16px}
+h1{font-size:clamp(26px,3.4vw,36px);line-height:1.05;letter-spacing:-.02em;margin:0;flex:0 1 auto;margin-right:auto;text-wrap:balance}
+.levels{display:flex;gap:6px;flex-wrap:wrap}
+.levels button{position:relative;border:2px solid var(--rim);background:var(--felt2);border-radius:999px;padding:8px 14px;min-height:44px;min-width:44px;cursor:pointer;font-weight:700}
+.levels button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#2a2200}
+.levels .ck{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#06301a;font-size:12px;line-height:20px;font-weight:800;text-align:center}
+.levels .restart{border-style:dashed;font-weight:400;color:var(--soft);margin-left:6px}
+.levels .restart.sure{border-style:solid;border-color:var(--bad);color:#ffb3aa;font-weight:700}
+.levels button:focus-visible,.key:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.lvdesc{margin:-6px 0 14px;color:var(--soft);font-size:16px}
+.lvdesc b{color:var(--ink)}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:var(--felt2);border:1px solid var(--rim);border-radius:18px;padding:18px}
+.task{display:grid;gap:16px;align-content:start;background:radial-gradient(120% 90% at 50% 0%,#145060 0%,var(--felt2) 70%)}
+.task h2{font-size:17px;font-weight:700;color:var(--soft);margin:0}
+.eq{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 14px;font-size:clamp(30px,4.4vw,44px);font-weight:800;font-variant-numeric:tabular-nums}
+.grp{display:inline-flex;align-items:flex-start;gap:8px;white-space:nowrap}
+.t{line-height:1.3;padding-top:5px}
+.slot{display:grid;justify-items:center;gap:4px;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit}
+.slot .box{min-width:2.2ch;min-height:1.5em;padding:2px 10px;border-radius:10px;background:var(--card);color:var(--cardink);text-align:center;border:3px solid transparent;white-space:nowrap;line-height:1.3}
+.slot .lab{font-size:14px;font-weight:400;color:var(--soft);white-space:nowrap}
+.slot .box.empty{color:#8a979b}
+.slot.cur .box{border-color:var(--sun);box-shadow:0 0 0 3px rgba(255,200,61,.3)}
+.slot.ok .box{border-color:var(--ok)}
+.slot.bad .box{border-color:var(--bad);animation:shake .3s}
+.slot.sol .box{border-color:var(--sun);border-style:dashed}
+.slot:focus-visible{outline:none}   /* das aktive Kästchen hat schon den gelben Rahmen; der Fokus folgt ihm */
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pic{margin:0;display:grid;gap:8px}
+.pic svg.svg{display:block;width:100%;height:auto;max-width:560px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--soft);font-size:15px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend b{color:var(--ink)}
+.legend svg{width:20px;height:20px;flex:none}
+.coach{background:#fff4cc;color:#2a2200;border-radius:14px;padding:12px 16px;font-size:17px;line-height:1.45;position:relative;margin-bottom:6px}
+.coach::after{content:"";position:absolute;left:28px;bottom:-9px;border:10px solid transparent;border-bottom:0;border-top-color:#fff4cc}
+.coach.noarrow::after{display:none}
+.coach .step{display:block;font-size:13px;font-weight:700;color:#7a5c00;margin-bottom:2px}
+.coach .calc{display:block;font-weight:800;font-size:19px}
+.side{display:grid;gap:12px;align-content:start}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.key{min-height:56px;border-radius:12px;border:0;background:#174b59;font-size:24px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #072630}
+.key:active{transform:translateY(2px);box-shadow:0 1px 0 #072630}
+.key.zero{grid-column:span 2}
+.key.tip{font-size:18px}
+.key.tip[aria-pressed=true]{background:#fff4cc;color:#2a2200}
+.key:disabled{opacity:.45;cursor:default}
+.go{grid-column:span 2;background:var(--sun);color:#2a2200;font-size:19px}
+.go.next{background:var(--ok);color:#06301a}
+.fb{min-height:3.1em;margin:0;font-size:17px}
+.fb.ok{color:var(--ok)}
+.fb.bad{color:#ffb3aa}
+.fb b{color:var(--ink)}
+.stats{display:flex;gap:12px;flex-wrap:wrap;align-items:center;color:var(--soft);font-size:15px}
+.stats b{color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:6px}
+.dots i{width:16px;height:16px;border-radius:50%;background:var(--rim)}
+.dots i.on{background:var(--sun)}
+.done{padding:12px 14px;border-radius:12px;background:var(--sun);color:#2a2200;font-weight:700}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}.fb:empty{min-height:0}}
+@media(max-width:600px){.key{min-height:48px}.panel{padding:14px}.task{gap:12px}.lvdesc .d{display:none}header{margin-bottom:12px;gap:8px 16px}h1{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.slot.bad .box{animation:none}.key:active{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Zehnersprung</h1>
+    <div class="levels" id="levels" role="group" aria-label="Level wählen"></div>
+  </header>
+  <p class="lvdesc" id="lvdesc"></p>
+
+  <div class="main">
+    <section class="panel task" aria-label="Aufgabe">
+      <h2 id="ask"></h2>
+      <div class="eq" id="eq"></div>
+      <div class="coach" id="coach" aria-live="polite" hidden></div>
+      <figure class="pic" id="pic" hidden>
+        <svg class="svg" id="svg" role="img" aria-label=""></svg>
+        <figcaption class="legend" id="legend"></figcaption>
+      </figure>
+    </section>
+
+    <section class="panel side" aria-label="Eingabe">
+      <div class="pad" id="pad">
+        <button type="button" class="key" data-k="7">7</button><button type="button" class="key" data-k="8">8</button><button type="button" class="key" data-k="9">9</button>
+        <button type="button" class="key" data-k="4">4</button><button type="button" class="key" data-k="5">5</button><button type="button" class="key" data-k="6">6</button>
+        <button type="button" class="key" data-k="1">1</button><button type="button" class="key" data-k="2">2</button><button type="button" class="key" data-k="3">3</button>
+        <button type="button" class="key zero" data-k="0">0</button><button type="button" class="key" data-k="back" aria-label="Löschen">⌫</button>
+        <button type="button" class="key tip" id="tipBtn" data-k="tip" aria-pressed="false">Tipp</button><button type="button" class="key go" id="go" data-k="go">Prüfen</button>
+      </div>
+      <p class="fb" id="fb" aria-live="polite"></p>
+      <div class="done" id="done" aria-live="polite" hidden></div>
+      <div class="stats">
+        <span class="dots" id="dots" aria-hidden="true"></span>
+        <span id="prog"></span>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+{
+const M = '−';
+const GOAL = 8, STORE = 'zehnersprung-v1';
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const chance = p => Math.random() < p;
+const opS = op => (op === '+' ? '+' : M);
+const $ = id => document.getElementById(id);
+const el = { levels: $('levels'), lvdesc: $('lvdesc'), ask: $('ask'), eq: $('eq'), coach: $('coach'), pic: $('pic'), svg: $('svg'), legend: $('legend'), go: $('go'), tip: $('tipBtn'), fb: $('fb'), done: $('done'), dots: $('dots'), prog: $('prog') };
+
+// ---- Aufgaben ------------------------------------------------------------
+// Rechnung mit Zehnerübergang: a op b, Zehner T, erst p1 bis T, dann p2 weiter
+function cross(op, a, b) {
+  const T = op === '+' ? Math.ceil(a / 10) * 10 : Math.floor(a / 10) * 10;
+  const p1 = op === '+' ? T - a : a - T;
+  return { op, a, b, T, p1, p2: b - p1, res: op === '+' ? a + b : a - b };
+}
+const plus20 = () => { let a, b; do { a = rnd(2, 9); b = rnd(2, 9); } while (a + b < 11); return cross('+', a, b); };
+const minus20 = () => { let a, b; do { a = rnd(11, 18); b = rnd(2, 9); } while (a - b > 9); return cross('-', a, b); };
+const plusBig = () => { let a, b; do { a = rnd(21, 89); b = rnd(2, 9); } while (a % 10 + b < 11); return cross('+', a, b); };
+const minusBig = () => { let a, b; do { a = rnd(21, 98); b = rnd(2, 9); } while (a % 10 === 0 || b <= a % 10); return cross('-', a, b); };
+
+const S0 = { s: 0 }, S1 = { s: 1 }, S2 = { s: 2 };
+function partner() {
+  const a = rnd(1, 9);
+  return { kind: 'partner', a, ask: 'Wie viel fehlt bis zur 10?', eq: [[a, '+', S0, '=', 10]], slots: [{ lab: 'fehlt', max: 1 }], ans: [10 - a] };
+}
+function split() {
+  const n = rnd(2, 9), p = rnd(1, n - 1), q = n - p, hide = chance(.5) ? 'right' : 'left';
+  return { kind: 'split', n, p, q, hide, ask: 'Welche Zahl fehlt?', eq: [hide === 'right' ? [n, '=', p, '+', S0] : [n, '=', S0, '+', q]], slots: [{ lab: 'Teil', max: 1 }], ans: [hide === 'right' ? q : p] };
+}
+function steps(c) {
+  const o = opS(c.op);
+  return Object.assign(c, { kind: 'steps', ask: c.op === '+' ? 'Erst bis zur 10, dann weiter.' : 'Erst zurück bis zur 10, dann weiter.',
+    eq: [[c.a, o, c.b], ['=', c.a, o, S0, o, S1], ['=', S2]],
+    slots: [{ lab: 'bis 10', max: 1 }, { lab: 'Rest', max: 1 }, { lab: 'Ergebnis', max: 2 }], ans: [c.p1, c.p2, c.res] });
+}
+function single(c, kind) {
+  return Object.assign(c, { kind: kind || 'single', ask: kind === 'big' ? 'Rechne. Spring zuerst zum vollen Zehner.' : 'Rechne. Spring zuerst zur 10.',
+    eq: [[c.a, opS(c.op), c.b, '=', S0]], slots: [{ lab: 'Ergebnis', max: 2 }], ans: [c.res] });
+}
+
+// pic: 'field' = Zwanzigerfeld immer sichtbar, 'tip' = Feld nur über Tipp, 'text' = Tipp nur als Text, 'line' = Rechenstrich über Tipp
+const LEVELS = [
+  { name: 'Zehnerpartner', pic: 'field', desc: 'Wie viel fehlt bis zur 10? Schau auf die leeren Plätze.', gen: partner },
+  { name: 'Zahlen zerlegen', pic: 'field', desc: 'Eine Zahl hat zwei Teile. Finde den Teil, der fehlt.', gen: split },
+  { name: 'Plus über die 10 – in Schritten', pic: 'field', desc: 'Erst bis zur 10, dann den Rest dazu. Zum Beispiel: 8 + 5 = 8 + 2 + 3.', gen: () => steps(plus20()) },
+  { name: 'Plus über die 10', pic: 'tip', desc: 'Jetzt rechnest du den Sprung zur 10 im Kopf. Das Bild gibt es mit „Tipp“.', gen: () => single(plus20()) },
+  { name: 'Minus über die 10 – in Schritten', pic: 'field', desc: 'Erst zurück bis zur 10, dann den Rest weg. Zum Beispiel: 13 ' + M + ' 5 = 13 ' + M + ' 3 ' + M + ' 2.', gen: () => steps(minus20()) },
+  { name: 'Minus über die 10', pic: 'tip', desc: 'Minus mit dem Sprung zur 10 im Kopf. Das Bild gibt es mit „Tipp“.', gen: () => single(minus20()) },
+  { name: 'Gemischt', pic: 'text', desc: 'Plus und Minus gemischt. Achte auf das Rechenzeichen.', gen: () => single(chance(.5) ? plus20() : minus20()) },
+  { name: 'Große Zahlen', pic: 'line', desc: 'Der Trick klappt auch mit großen Zahlen: erst bis zum vollen Zehner, dann weiter.', gen: () => single(chance(.5) ? plusBig() : minusBig(), 'big') },
+];
+const NL = LEVELS.length;
+
+const tok = x => (typeof x === 'object' ? '☐' : x === '-' ? M : String(x));
+function makeTask(n) {
+  const t = LEVELS[n - 1].gen();
+  t.lv = n;
+  let i = 0;
+  const fill = x => (typeof x === 'object' ? String(t.ans[x.s]) : tok(x));
+  t.text = t.eq.map(g => g.map(tok).join(' ')).join(' ');
+  t.solved = t.eq.map(g => g.map(fill).join(' ')).join(' ');
+  t.key = t.kind + ':' + t.eq.map(g => g.map(x => (typeof x === 'object' ? '_' + i++ : x)).join(' ')).join(' ');
+  return t;
+}
+// Rechenweg als Text: [a op p1 = T, T op p2 = res]
+const way = (t, end) => [t.a + ' ' + opS(t.op) + ' ' + t.p1 + ' = ' + t.T, t.T + ' ' + opS(t.op) + ' ' + t.p2 + ' = ' + (end === false ? '?' : t.res)];
+function okText(t) {
+  if (t.kind === 'partner') return t.a + ' + ' + (10 - t.a) + ' = 10.';
+  if (t.kind === 'split') return t.n + ' = ' + t.p + ' + ' + t.q + '.';
+  return way(t).join(', ') + '.';
+}
+
+// ---- Zustand und Speichern -------------------------------------------------
+let S;
+function fresh() { return { lv: 1, stars: {}, done: [], task: null, val: [], cur: 0, bad: [], ok: [], rev: [], tries: 0, phase: 'ask', tip: false, up: false, all: false, sure: false, at: 0 }; }
+const stars = () => S.stars[S.lv] || 0;
+function save() {
+  const st = {};
+  for (let n = 1; n <= NL; n++) { const v = S.stars[n] || 0; if (v && v < GOAL) st[n] = v; }
+  const lv = S.up ? S.lv + 1 : S.lv;
+  try { localStorage.setItem(STORE, JSON.stringify({ lv, stars: st, done: S.done })); } catch (e) { /* privat-Modus: dann eben ohne Speichern */ }
+}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (!d || !Number.isInteger(d.lv) || d.lv < 1 || d.lv > NL) return;
+    S.lv = d.lv;
+    for (let n = 1; n <= NL; n++) { const v = d.stars && d.stars[n]; if (Number.isInteger(v) && v > 0 && v < GOAL) S.stars[n] = v; }
+    S.done = Array.isArray(d.done) ? d.done.filter((n, i, a) => Number.isInteger(n) && n >= 1 && n <= NL && a.indexOf(n) === i) : [];
+  } catch (e) { /* kaputter Speicher: neu anfangen */ }
+}
+
+// ---- Zwanzigerfeld --------------------------------------------------------
+const CELL = 44, G5 = 16, PAD = 12, RG = 10;
+function dot(s, x, y, r) {
+  r = r || 16;
+  const c = (fill, stroke, w, dash) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + w + '"' : '') + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>';
+  const slash = '<line x1="' + (x - r * .75) + '" y1="' + (y + r * .75) + '" x2="' + (x + r * .75) + '" y2="' + (y - r * .75) + '" stroke="#d8322a" stroke-width="3.5" stroke-linecap="round"/>';
+  switch (s) {
+    case 'empty': return c('none', '#d3dcde', 2);
+    case 'gap': return c('none', '#7f9398', 2.5, '5 4');
+    case 'blue': return c('#1d5fd1');
+    case 'sun': return c('#ffc83d', '#b88a00', 2);
+    case 'sun2': return '<circle cx="' + x + '" cy="' + y + '" r="' + (r - 1.5) + '" fill="#fff1b8" stroke="#e0a800" stroke-width="3.5"/>';
+    case 'x1': return c('#ffd6d1', '#d8322a', 3) + slash;
+    case 'x2': return c('#fffdf8', '#d8322a', 2.5, '5 3') + slash;
+    default: return '';
+  }
+}
+const chip = s => '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#fffdf8"/>' + dot(s, 20, 20, 14) + '</svg>';
+// show: { p1, p2 } bzw. { solved } – welche Teile schon zu sehen sind
+function fieldOf(t, show) {
+  const rows = t.kind === 'partner' || t.kind === 'split' ? 1 : 2;
+  const c = Array(rows * 10).fill('empty'), leg = [];
+  const L = (s, txt) => leg.push([s, txt]);
+  if (t.kind === 'partner') {
+    for (let i = 0; i < 10; i++) c[i] = i < t.a ? 'blue' : show.solved ? 'sun' : 'gap';
+    L('blue', '<b>' + t.a + '</b>');
+    L(show.solved ? 'sun' : 'gap', show.solved ? '<b>' + (10 - t.a) + '</b> dazu' : 'leer');
+  } else if (t.kind === 'split') {
+    const hidL = t.hide === 'left' && !show.solved, hidR = t.hide === 'right' && !show.solved;
+    for (let i = 0; i < 10; i++) c[i] = i >= t.n ? null : i < t.p ? (hidL ? 'gap' : 'blue') : (hidR ? 'gap' : 'sun');
+    L(hidL ? 'gap' : 'blue', hidL ? '?' : '<b>' + t.p + '</b>');
+    L(hidR ? 'gap' : 'sun', hidR ? '?' : '<b>' + t.q + '</b>');
+  } else if (t.op === '+') {
+    for (let i = 0; i < t.a; i++) c[i] = 'blue';
+    for (let i = t.a; i < 10; i++) c[i] = show.p1 ? 'sun' : 'gap';
+    if (show.p2) for (let i = 10; i < 10 + t.p2; i++) c[i] = 'sun2';
+    L('blue', '<b>' + t.a + '</b>');
+    if (show.p1) L('sun', '<b>' + t.p1 + '</b> bis zur 10');
+    if (show.p2) L('sun2', '<b>' + t.p2 + '</b> dazu');
+  } else {
+    for (let i = 0; i < t.a; i++) c[i] = 'blue';
+    if (show.p1) for (let i = 10; i < t.a; i++) c[i] = 'x1';
+    if (show.p2) for (let i = 10 - t.p2; i < 10; i++) c[i] = 'x2';
+    L('blue', '<b>' + t.a + '</b>');
+    if (show.p1) L('x1', '<b>' + t.p1 + '</b> weg bis zur 10');
+    if (show.p2) L('x2', '<b>' + t.p2 + '</b> weg');
+  }
+  return { rows, c, leg };
+}
+const COUNT = { blue: 'blau', sun: 'gelb', sun2: 'hellgelb', x1: 'durchgestrichen', x2: 'durchgestrichen, gestrichelt', gap: 'leer, gesucht' };
+function drawField(f) {
+  const W = PAD * 2 + 10 * CELL + G5, H = PAD * 2 + f.rows * CELL + (f.rows - 1) * RG;
+  const cx = i => PAD + (i % 10) * CELL + (i % 10 >= 5 ? G5 : 0) + CELL / 2;
+  const cy = i => PAD + Math.floor(i / 10) * (CELL + RG) + CELL / 2;
+  const mx = PAD + 5 * CELL + G5 / 2;
+  let g = '<rect x="1" y="1" width="' + (W - 2) + '" height="' + (H - 2) + '" rx="14" fill="#fffdf8" stroke="#0a2f39" stroke-width="2"/>';
+  g += '<line x1="' + mx + '" y1="' + (PAD - 4) + '" x2="' + mx + '" y2="' + (H - PAD + 4) + '" stroke="#8fa3a8" stroke-width="3" stroke-linecap="round"/>';
+  if (f.rows === 2) g += '<line x1="' + PAD + '" y1="' + (PAD + CELL + RG / 2) + '" x2="' + (W - PAD) + '" y2="' + (PAD + CELL + RG / 2) + '" stroke="#d3dcde" stroke-width="2"/>';
+  f.c.forEach((s, i) => { g += dot(s, cx(i), cy(i)); });
+  el.svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  el.svg.innerHTML = g;
+  const n = {}; f.c.forEach(s => { if (s && s !== 'empty') n[s] = (n[s] || 0) + 1; });
+  el.svg.setAttribute('aria-label', (f.rows === 2 ? 'Zwanzigerfeld: ' : 'Zehnerfeld: ') + Object.keys(n).map(s => n[s] + ' ' + COUNT[s]).join(', '));
+  el.legend.innerHTML = f.leg.map(([s, txt]) => '<span>' + chip(s) + txt + '</span>').join('');
+}
+
+// ---- Rechenstrich (große Zahlen) -------------------------------------------
+function drawLine(t, showEnd) {
+  const W = 520, H = 170, y = 112, L = 36, R = W - 36, plus = t.op === '+';
+  const w1 = Math.min(.68, Math.max(.32, t.p1 / t.b));
+  const xs = plus ? L : R, xe = plus ? R : L, xt = plus ? L + (R - L) * w1 : R - (R - L) * w1;
+  const c1 = plus ? '#ffc83d' : '#ff7a6b', c2 = plus ? '#fff1b8' : '#ffc2ba';
+  let g = '<defs><marker id="m1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="' + c1 + '"/></marker>'
+    + '<marker id="m2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="' + c2 + '"/></marker></defs>';
+  g += '<line x1="' + (L - 20) + '" y1="' + y + '" x2="' + (R + 20) + '" y2="' + y + '" stroke="#b9d2d6" stroke-width="3"/>';
+  const arc = (x1, x2, lab, col, m, dash) => {
+    const h = Math.min(80, Math.max(44, Math.abs(x2 - x1) * .45)), mid = (x1 + x2) / 2;
+    return '<path d="M' + x1 + ' ' + (y - 6) + ' Q ' + mid + ' ' + (y - 6 - 2 * h) + ' ' + x2 + ' ' + (y - 6) + '" fill="none" stroke="' + col + '" stroke-width="4"' + (dash ? ' stroke-dasharray="9 6"' : '') + ' marker-end="url(#' + m + ')"/>'
+      + '<text x="' + mid + '" y="' + (y - 14 - h) + '" text-anchor="middle" font-size="26" font-weight="800" fill="' + col + '">' + lab + '</text>';
+  };
+  g += arc(xs, xt, opS(t.op) + t.p1, c1, 'm1') + arc(xt, xe, opS(t.op) + t.p2, c2, 'm2', true);
+  const tick = (x, col) => '<line x1="' + x + '" x2="' + x + '" y1="' + (y - 12) + '" y2="' + (y + 12) + '" stroke="' + col + '" stroke-width="3"/>';
+  const lab = (x, txt, col) => '<text x="' + x + '" y="' + (y + 44) + '" text-anchor="middle" font-size="28" font-weight="800" fill="' + col + '">' + txt + '</text>';
+  g += tick(xs, '#fff') + tick(xe, '#fff') + tick(xt, '#ffc83d');
+  g += lab(xs, t.a, '#f4f7f6') + lab(xe, showEnd ? t.res : '?', showEnd ? '#3ccf7a' : '#f4f7f6');
+  g += '<rect x="' + (xt - 30) + '" y="' + (y + 16) + '" width="60" height="38" rx="19" fill="#ffc83d"/>' + lab(xt, t.T, '#2a2200');
+  el.svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  el.svg.innerHTML = g;
+  el.svg.setAttribute('aria-label', 'Rechenstrich: von ' + t.a + ' ' + (plus ? 'plus ' : 'minus ') + t.p1 + ' bis ' + t.T + ', dann ' + (plus ? 'plus ' : 'minus ') + t.p2 + ' bis ' + (showEnd ? t.res : 'Fragezeichen'));
+  el.legend.innerHTML = '<div>Erst bis zum vollen Zehner <b>' + t.T + '</b>, dann weiter.</div>';
+}
+
+// ---- Texte: Tipp, Fehler, Lösungsweg --------------------------------------
+const many = d => (d > 0 ? d + ' zu viel' : -d + ' zu wenig');
+function tipText() {
+  const t = S.task, f = t.ans.findIndex((x, j) => S.val[j] !== String(x)), i = f < 0 ? S.cur : f;
+  if (t.kind === 'partner') {
+    return t.a >= 5 ? 'Links vom Strich sind 5 Plätze, alle blau. Rechts vom Strich sind auch 5 Plätze. ' + (t.a === 5 ? 'Keiner davon ist blau.' : (t.a - 5) + ' davon ' + (t.a === 6 ? 'ist' : 'sind') + ' blau.') + ' Wie viele sind leer?'
+      : 'Rechts vom Strich sind alle 5 Plätze leer. Links ' + (5 - t.a === 1 ? 'ist' : 'sind') + ' auch noch ' + (5 - t.a) + ' leer. Wie viele sind das zusammen?';
+  }
+  if (t.kind === 'split') return t.hide === 'right' ? 'Von ' + t.p + ' bis ' + t.n + ': Wie viele fehlen? Schau auf die leeren Kreise.' : 'Von ' + t.q + ' bis ' + t.n + ': Wie viele fehlen? Schau auf die leeren Kreise.';
+  const o = opS(t.op);
+  if (t.kind === 'steps') {
+    if (i === 0) return t.op === '+' ? 'Von ' + t.a + ' bis zur 10: Wie viele Plätze sind oben noch leer?' : 'Von ' + t.a + ' zurück bis zur 10: Wie viele Punkte sind in der unteren Reihe?';
+    if (i === 1) return 'Die ' + t.b + ' teilst du auf. ' + t.p1 + ' hast du schon ' + (t.op === '+' ? 'dazu getan' : 'weggenommen') + '. <span class="calc">' + t.b + ' = ' + t.p1 + ' + ?</span>';
+    return 'Du bist jetzt genau bei 10. <span class="calc">10 ' + o + ' ' + t.p2 + ' = ?</span>';
+  }
+  return 'Zerlege die ' + t.b + ' in ' + t.p1 + ' und ' + t.p2 + '.<span class="calc">' + way(t, false).join('<br>') + '</span>';
+}
+function solText() {
+  const t = S.task;
+  if (t.kind === 'partner') return '<span class="calc">' + t.a + ' + ' + (10 - t.a) + ' = 10</span>';
+  if (t.kind === 'split') return '<span class="calc">' + t.n + ' = ' + t.p + ' + ' + t.q + '</span>';
+  return 'Zerlege die ' + t.b + ' in ' + t.p1 + ' und ' + t.p2 + '.<span class="calc">' + way(t).join('<br>') + '</span>';
+}
+// Rückmeldung zum ersten Fehler (nur eine Sache auf einmal)
+function wrongText(t, v, wrong) {
+  const knapp = 'Knapp daneben! ';
+  if (t.kind === 'partner') {
+    const s = t.a + v[0], d = s - 10;
+    return (Math.abs(d) === 1 ? knapp : 'Noch nicht. ') + '<b>' + t.a + ' + ' + v[0] + ' = ' + s + '</b>. Das ist ' + many(d) + '. Schau auf die leeren Plätze.';
+  }
+  if (t.kind === 'split') {
+    const known = t.hide === 'right' ? t.p : t.q, s = known + v[0], d = s - t.n;
+    return (Math.abs(d) === 1 ? knapp : 'Noch nicht. ') + '<b>' + known + ' + ' + v[0] + ' = ' + s + '</b>, nicht ' + t.n + '. Das ist ' + many(d) + '.';
+  }
+  const o = opS(t.op);
+  if (t.kind === 'steps') {
+    if (wrong.includes(0)) {
+      if (v[0] + v[1] === t.b) return t.b + ' = ' + v[0] + ' + ' + v[1] + ' stimmt. Aber geh zuerst <b>genau bis zur 10</b>: ' + t.a + ' ' + o + ' ? = 10.';
+      const s = t.op === '+' ? t.a + v[0] : t.a - v[0];
+      return (Math.abs(v[0] - t.p1) === 1 ? knapp : 'Noch nicht. ') + '<b>' + t.a + ' ' + o + ' ' + v[0] + ' = ' + s + '</b>. Du willst genau bis zur 10' + (t.op === '+' ? '.' : ' zurück.');
+    }
+    if (wrong.includes(1)) return 'Die ' + t.b + ' teilst du auf: ' + t.p1 + ' und noch wie viel? <b>' + t.p1 + ' + ' + v[1] + ' = ' + (t.p1 + v[1]) + '</b>, nicht ' + t.b + '.';
+    return (Math.abs(v[2] - t.res) === 1 ? knapp : 'Das Ergebnis stimmt noch nicht. ') + 'Du bist bei 10. Rechne <b>10 ' + o + ' ' + t.p2 + '</b>.';
+  }
+  const x = v[0];
+  if (x === (t.op === '+' ? t.a - t.b : t.a + t.b)) return 'Achtung, hier steht <b>' + (t.op === '+' ? 'plus' : 'minus') + '</b>. Schau auf das Rechenzeichen.';
+  const ziel = t.kind === 'big' ? 'zum vollen Zehner' : 'zur 10';
+  if (Math.abs(x - t.res) === 1) return knapp + 'Spring zuerst ' + ziel + '.';
+  return 'Noch nicht. Erst ' + (t.kind === 'big' ? 'bis zum vollen Zehner' : 'bis zur 10') + ', dann weiter.' + (S.tip ? '' : ' Drücke auf <b>Tipp</b>, wenn du Hilfe brauchst.');
+}
+
+// ---- Darstellung ----------------------------------------------------------
+const show = x => (x === '-' ? M : String(x));
+function buildEq() {
+  const t = S.task;
+  el.eq.innerHTML = t.eq.map(g => '<span class="grp">' + g.map(x => typeof x === 'object'
+    ? '<button type="button" class="slot" data-s="' + x.s + '"><span class="box"></span><span class="lab">' + t.slots[x.s].lab + '</span></button>'
+    : '<span class="t">' + show(x) + '</span>').join('') + '</span>').join('');
+}
+function updateEq() {
+  const t = S.task, ask = S.phase === 'ask';
+  el.eq.querySelectorAll('.slot').forEach(b => {
+    const i = +b.dataset.s, v = ask ? S.val[i] : String(t.ans[i]);
+    const box = b.firstChild;
+    box.textContent = v || '?';
+    box.classList.toggle('empty', !v);
+    b.classList.toggle('cur', ask && S.cur === i);
+    b.classList.toggle('ok', S.phase === 'ok' || (ask && S.ok.includes(i)));
+    b.classList.toggle('bad', ask && S.bad.includes(i));
+    b.classList.toggle('sol', S.phase === 'shown');
+    b.setAttribute('aria-label', t.slots[i].lab + ': ' + (v || 'leer'));
+  });
+}
+function picture() {
+  const t = S.task, L = LEVELS[S.lv - 1], over = S.phase !== 'ask', sol = S.phase === 'shown';
+  let mode = null;
+  if (L.pic === 'field') mode = 'field';
+  else if (L.pic === 'line') mode = S.tip || sol ? 'line' : null;
+  else if (L.pic === 'tip') mode = S.tip || sol ? 'field' : null;
+  else mode = sol ? 'field' : null;
+  el.pic.hidden = !mode;
+  if (mode === 'line') drawLine(t, over);
+  else if (mode === 'field') {
+    const all = over || L.pic !== 'field';          // Tipp-Bild: beide Teile; Schritt-Level: was schon richtig ist
+    drawField(fieldOf(t, { solved: over || S.rev[0], p1: all || S.rev[0], p2: all || (S.rev[0] && S.rev[1]) }));
+  }
+  return !!mode;
+}
+function render() {
+  const t = S.task, L = LEVELS[S.lv - 1], ask = S.phase === 'ask', st = stars();
+  el.levels.querySelectorAll('[data-lv]').forEach(b => {
+    const n = +b.dataset.lv, d = S.done.includes(n);
+    b.setAttribute('aria-pressed', String(n === S.lv));
+    b.querySelector('.ck').hidden = !d;
+    b.setAttribute('aria-label', 'Level ' + n + ': ' + LEVELS[n - 1].name + (d ? ', geschafft' : ''));
+  });
+  const rs = el.levels.querySelector('.restart');
+  rs.textContent = S.sure ? 'Wirklich alles löschen?' : 'Neu starten';
+  rs.classList.toggle('sure', S.sure);
+  el.lvdesc.innerHTML = '<b>Level ' + S.lv + ' von ' + NL + ': ' + L.name + '.</b> <span class="d">' + L.desc + '</span>';
+  el.ask.textContent = t.ask;
+  updateEq();
+  if (ask && el.eq.contains(document.activeElement)) focusSlot();
+  el.go.textContent = ask ? 'Prüfen' : S.up ? 'Weiter zu Level ' + (S.lv + 1) : 'Weiter';
+  el.go.classList.toggle('next', !ask);
+  el.tip.disabled = !ask;
+  el.tip.setAttribute('aria-pressed', String(ask && S.tip));
+  const pic = picture();
+  const coach = S.phase === 'shown' ? '<span class="step">So geht’s</span>' + solText() : ask && S.tip ? '<span class="step">Tipp</span>' + tipText() : '';
+  el.coach.hidden = !coach;
+  if (el.coach.innerHTML !== coach) el.coach.innerHTML = coach;
+  el.coach.classList.toggle('noarrow', !pic);
+  el.dots.innerHTML = Array.from({ length: GOAL }, (_, i) => '<i class="' + (i < st ? 'on' : '') + '"></i>').join('');
+  el.prog.innerHTML = 'Sterne: <b>' + st + ' von ' + GOAL + '</b>';
+  const done = S.phase === 'ok' && (S.up || S.all);
+  el.done.hidden = !done;
+  el.done.textContent = !done ? '' : S.up ? 'Geschafft! Weiter mit Level ' + (S.lv + 1) + ': ' + LEVELS[S.lv].name + '.' : (S.done.length >= NL ? 'Super! Du hast alle ' + NL + ' Level geschafft!' : 'Super! Level ' + NL + ' geschafft!') + ' Du kannst hier weiter üben.';
+}
+function fb(cls, html) { el.fb.className = 'fb' + (cls ? ' ' + cls : ''); el.fb.innerHTML = html || ''; }
+
+// ---- Ablauf ---------------------------------------------------------------
+function newTask() {
+  const last = S.task && S.task.lv === S.lv ? S.task.key : null;
+  let t;
+  for (let n = 0; n < 50; n++) { t = makeTask(S.lv); if (t.key !== last) break; }
+  Object.assign(S, { task: t, val: t.slots.map(() => ''), cur: 0, bad: [], ok: [], rev: [], tries: 0, phase: 'ask', tip: false });
+  const had = el.eq.contains(document.activeElement);
+  buildEq(); fb(); save(); render();
+  if (had) focusSlot();
+}
+function enterLevel(n) {
+  n = Math.max(1, Math.min(NL, Math.round(n) || 1));
+  if (S.up && S.stars[S.lv] >= GOAL) S.stars[S.lv] = 0;
+  S.lv = n; S.up = false; S.all = false;
+  if (stars() >= GOAL) S.stars[n] = 0;
+  newTask();
+}
+function next() {
+  if (S.up) return enterLevel(S.lv + 1);
+  if (S.all) { S.stars[S.lv] = 0; S.all = false; }
+  newTask();
+}
+function focusSlot() { const b = el.eq.querySelector('[data-s="' + S.cur + '"]'); if (b) b.focus({ preventScroll: true }); }
+function reshake() { el.eq.querySelectorAll('.slot.bad').forEach(b => b.classList.remove('bad')); void el.eq.offsetWidth; }
+function check() {
+  if (S.phase !== 'ask') { if (Date.now() - S.at > 600) next(); return; }   // Doppeltipp überspringt die Rückmeldung nicht
+  const t = S.task, n = t.slots.length;
+  const empty = t.slots.map((_, i) => i).filter(i => S.val[i] === '');
+  if (empty.length) {
+    S.bad = empty; S.cur = empty[0];
+    fb('bad', n > 1 ? 'Fülle zuerst alle Kästchen aus.' : 'Tippe zuerst eine Zahl ein.');
+    reshake(); return render();
+  }
+  if (S.bad.length) { reshake(); return render(); }   // rote Zahl noch nicht geändert: kein zweiter Versuch verbraucht
+  const v = S.val.map(Number);
+  const wrong = t.ans.map((x, i) => (v[i] === x ? -1 : i)).filter(i => i >= 0);
+  t.ans.forEach((x, i) => { if (v[i] === x) S.rev[i] = true; });
+  if (!wrong.length) {
+    S.phase = 'ok'; S.bad = [];
+    if (S.tries === 0) {
+      S.stars[S.lv] = stars() + 1;
+      if (stars() >= GOAL) {
+        if (!S.done.includes(S.lv)) S.done.push(S.lv);
+        if (S.lv < NL) S.up = true; else S.all = true;
+      }
+    }
+    fb('ok', 'Richtig! <b>' + okText(t) + '</b>');
+  } else {
+    S.tries++;
+    if (S.tries === 1) S.stars[S.lv] = Math.max(0, stars() - 1);
+    if (S.tries >= 2) {
+      S.phase = 'shown'; S.bad = [];
+      fb('bad', 'Das war noch nicht richtig. Schau dir den Weg an. Dann drücke <b>Weiter</b>.');
+    } else {
+      S.bad = wrong; S.ok = t.ans.map((_, i) => i).filter(i => !wrong.includes(i)); S.cur = wrong[0];
+      fb('bad', wrongText(t, v, wrong) + ' Versuch es noch einmal.');
+      reshake();
+    }
+  }
+  S.at = Date.now();
+  save(); render();
+}
+function key(k) {
+  if (k === 'go') return check();
+  if (S.phase !== 'ask') return;
+  const n = S.task.slots.length, i = S.cur;
+  if (k === 'tip') { S.tip = !S.tip; return render(); }
+  if (k === 'left' || k === 'right') { S.cur = Math.max(0, Math.min(n - 1, i + (k === 'left' ? -1 : 1))); return render(); }
+  const touch = j => { S.bad = S.bad.filter(x => x !== j); S.ok = S.ok.filter(x => x !== j); };
+  if (/^\d$/.test(k)) {
+    const sl = S.task.slots[i], v = S.val[i];
+    // einstellige Kästchen: neue Ziffer ersetzt die alte; rote Kästchen: neu anfangen
+    S.val[i] = sl.max === 1 || S.bad.includes(i) ? k : v.length < sl.max ? (v === '0' ? k : v + k) : v;
+    touch(i);
+    // einstellige Kästchen springen weiter ins nächste leere (oder rote) Kästchen
+    if (sl.max === 1) for (let j = i + 1; j < n; j++) if (!S.val[j] || S.bad.includes(j)) { S.cur = j; break; }
+  } else if (k === 'back') {
+    if (S.val[i]) { S.val[i] = S.val[i].slice(0, -1); touch(i); }
+    else if (i > 0) { S.cur = i - 1; S.val[i - 1] = S.val[i - 1].slice(0, -1); touch(i - 1); }
+  }
+  render();
+}
+
+// ---- Eingabe --------------------------------------------------------------
+$('pad').addEventListener('mousedown', e => e.preventDefault());   // Fokus bleibt im Kästchen, Enter prüft weiter
+$('pad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b && !b.disabled) { key(b.dataset.k); if (/^([0-9]|back)$/.test(b.dataset.k) && S.phase === 'ask') focusSlot(); } });   // nach Ziffer: Enter prüft
+el.eq.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b && S.phase === 'ask') { S.cur = +b.dataset.s; render(); } });
+el.eq.addEventListener('focusin', e => { const b = e.target.closest('[data-s]'); if (b && S.phase === 'ask' && S.cur !== +b.dataset.s) { S.cur = +b.dataset.s; render(); } });
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const inHeader = e.target.closest && e.target.closest('header');
+  if (/^\d$/.test(e.key)) { e.preventDefault(); return key(e.key); }
+  if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); return key('back'); }
+  if (inHeader) return;                      // Enter/Leertaste in der Kopfzeile: Level-Knöpfe normal bedienen
+  if (e.key === 'Enter' && e.target.closest && e.target.closest('#pad')) return;   // Tipp/Taste mit Tastatur bedient
+  if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) key('go'); return; }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); return key(e.key === 'ArrowLeft' ? 'left' : 'right'); }
+  if (e.key === 'Tab' && S.phase === 'ask') {
+    // Tab wechselt das Kästchen; am ersten/letzten Kästchen geht der Fokus normal weiter
+    const a = document.activeElement, n = S.task.slots.length;
+    if (a && a !== document.body && !el.eq.contains(a)) return;
+    const j = S.cur + (e.shiftKey ? -1 : 1);
+    if (j < 0 || j >= n) return;
+    e.preventDefault(); S.cur = j; render(); focusSlot();
+  }
+});
+el.levels.innerHTML = LEVELS.map((L, i) => '<button type="button" data-lv="' + (i + 1) + '" title="Level ' + (i + 1) + ': ' + L.name + '">' + (i + 1) + '<span class="ck" aria-hidden="true" hidden>✓</span></button>').join('')
+  + '<button type="button" data-restart="1" class="restart">Neu starten</button>';
+el.levels.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.restart) {
+    if (!S.sure) { S.sure = true; return render(); }
+    S = fresh(); save(); newTask(); return focusSlot();
+  }
+  S.sure = false;
+  enterLevel(+b.dataset.lv);
+  focusSlot();                               // sonst würde Enter den Level-Knopf noch einmal drücken
+});
+document.addEventListener('click', e => { if (S.sure && !e.target.closest('.restart')) { S.sure = false; render(); } });
+
+// ---- Start + Test-Schnittstelle -------------------------------------------
+S = fresh(); load(); newTask();
+window.ZT = {
+  LEVELS,
+  makeTask: n => makeTask(n),
+  setLevel: n => enterLevel(n),
+  state: () => JSON.parse(JSON.stringify({ lv: S.lv, stars: stars(), goal: GOAL, starsByLevel: S.stars, done: S.done, phase: S.phase, task: S.task, val: S.val, cur: S.cur, tries: S.tries, tip: S.tip, up: S.up, allDone: S.all })),
+};
+}
+</script>
+</body>
+</html>
