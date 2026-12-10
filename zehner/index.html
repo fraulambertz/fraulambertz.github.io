@@ -27,7 +27,7 @@ button{font:inherit;color:inherit;touch-action:manipulation;-webkit-user-select:
 header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:16px}
 h1{font-size:clamp(26px,3.4vw,36px);line-height:1.05;letter-spacing:-.02em;margin:0;flex:0 1 auto;margin-right:auto;text-wrap:balance}
 .levels{display:flex;gap:6px;flex-wrap:wrap}
-.levels button{position:relative;border:2px solid var(--rim);background:var(--felt2);border-radius:999px;padding:8px 14px;min-height:44px;min-width:44px;cursor:pointer;font-weight:700}
+.levels button{position:relative;border:2px solid var(--rim);background:var(--felt2);border-radius:999px;padding:8px 10px;min-height:44px;min-width:44px;cursor:pointer;font-weight:700}
 .levels button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#2a2200}
 .levels .ck{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#06301a;font-size:12px;line-height:20px;font-weight:800;text-align:center}
 .levels .restart{border-style:dashed;font-weight:400;color:var(--soft);margin-left:6px}
@@ -54,6 +54,12 @@ h1{font-size:clamp(26px,3.4vw,36px);line-height:1.05;letter-spacing:-.02em;margi
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .pic{margin:0;display:grid;gap:8px}
 .pic svg.svg{display:block;width:100%;height:auto;max-width:560px}
+.pic.wide svg.svg{max-width:none}   /* Klick-Level: Feld so breit wie möglich, große Zielflächen */
+.pic svg.svg.tap{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.pic svg.svg:focus{outline:none}
+.pic svg.svg:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:14px}
+.task.klick .eq{order:1}           /* Klick-Level: Rechnung unter dem Feld */
+.pad.lay .key:not(.tip):not(.go){display:none}   /* beim Legen braucht man keine Ziffern */
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--soft);font-size:15px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend b{color:var(--ink)}
@@ -84,7 +90,7 @@ h1{font-size:clamp(26px,3.4vw,36px);line-height:1.05;letter-spacing:-.02em;margi
 .dots i.on{background:var(--sun)}
 .done{padding:12px 14px;border-radius:12px;background:var(--sun);color:#2a2200;font-weight:700}
 @media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}.fb:empty{min-height:0}}
-@media(max-width:600px){.key{min-height:48px}.panel{padding:14px}.task{gap:12px}.lvdesc .d{display:none}header{margin-bottom:12px;gap:8px 16px}h1{font-size:24px}}
+@media(max-width:600px){.pic.wide svg.svg{width:calc(100% + 24px);margin-inline:-12px}.key{min-height:48px}.panel{padding:14px}.task{gap:12px}.lvdesc .d{display:none}header{margin-bottom:12px;gap:8px 16px}h1{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.slot.bad .box{animation:none}.key:active{transform:none}}
 </style>
 </head>
@@ -97,7 +103,7 @@ h1{font-size:clamp(26px,3.4vw,36px);line-height:1.05;letter-spacing:-.02em;margi
   <p class="lvdesc" id="lvdesc"></p>
 
   <div class="main">
-    <section class="panel task" aria-label="Aufgabe">
+    <section class="panel task" id="task" aria-label="Aufgabe">
       <h2 id="ask"></h2>
       <div class="eq" id="eq"></div>
       <div class="coach" id="coach" aria-live="polite" hidden></div>
@@ -128,12 +134,13 @@ h1{font-size:clamp(26px,3.4vw,36px);line-height:1.05;letter-spacing:-.02em;margi
 <script>
 {
 const M = '−';
-const GOAL = 8, STORE = 'zehnersprung-v1';
+const GOAL = 5, STORE = 'zehnersprung-v2', OLD = 'zehnersprung-v1';
+const MAP1 = [0, 1, 2, 4, 6, 8, 10, 11, 12];   // alte Level 1–8 (v1) → neue Nummern
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const chance = p => Math.random() < p;
 const opS = op => (op === '+' ? '+' : M);
 const $ = id => document.getElementById(id);
-const el = { levels: $('levels'), lvdesc: $('lvdesc'), ask: $('ask'), eq: $('eq'), coach: $('coach'), pic: $('pic'), svg: $('svg'), legend: $('legend'), go: $('go'), tip: $('tipBtn'), fb: $('fb'), done: $('done'), dots: $('dots'), prog: $('prog') };
+const el = { levels: $('levels'), lvdesc: $('lvdesc'), task: $('task'), pad: $('pad'), ask: $('ask'), eq: $('eq'), coach: $('coach'), pic: $('pic'), svg: $('svg'), legend: $('legend'), go: $('go'), tip: $('tipBtn'), fb: $('fb'), done: $('done'), dots: $('dots'), prog: $('prog') };
 
 // ---- Aufgaben ------------------------------------------------------------
 // Rechnung mit Zehnerübergang: a op b, Zehner T, erst p1 bis T, dann p2 weiter
@@ -167,18 +174,24 @@ function single(c, kind) {
     eq: [[c.a, opS(c.op), c.b, '=', S0]], slots: [{ lab: 'Ergebnis', max: 2 }], ans: [c.res] });
 }
 
-// pic: 'field' = Zwanzigerfeld immer sichtbar, 'tip' = Feld nur über Tipp, 'text' = Tipp nur als Text, 'line' = Rechenstrich über Tipp
+// pic: 'field' = Zwanzigerfeld immer sichtbar, 'klick' = Kind legt/nimmt im Feld selbst, 'tip' = Feld nur über Tipp,
+//      'text' = Tipp nur als Text, 'line' = Rechenstrich über Tipp; goal = Sterne bis „geschafft“ (Standard GOAL)
 const LEVELS = [
   { name: 'Zehnerpartner', pic: 'field', desc: 'Wie viel fehlt bis zur 10? Schau auf die leeren Plätze.', gen: partner },
   { name: 'Zahlen zerlegen', pic: 'field', desc: 'Eine Zahl hat zwei Teile. Finde den Teil, der fehlt.', gen: split },
+  { name: 'Plus über die 10 – Plättchen legen', pic: 'klick', desc: 'Lege die Plättchen selbst: erst bis zur 10, dann weiter.', gen: () => steps(plus20()) },
   { name: 'Plus über die 10 – in Schritten', pic: 'field', desc: 'Erst bis zur 10, dann den Rest dazu. Zum Beispiel: 8 + 5 = 8 + 2 + 3.', gen: () => steps(plus20()) },
+  { name: 'Plus über die 10 – Schritte ohne Bild', pic: 'text', desc: 'Die gleichen Schritte, jetzt ohne Bild.', gen: () => steps(plus20()) },
   { name: 'Plus über die 10', pic: 'tip', desc: 'Jetzt rechnest du den Sprung zur 10 im Kopf. Das Bild gibt es mit „Tipp“.', gen: () => single(plus20()) },
+  { name: 'Minus über die 10 – Plättchen wegnehmen', pic: 'klick', desc: 'Nimm die Plättchen selbst weg: erst bis zur 10, dann weiter.', gen: () => steps(minus20()) },
   { name: 'Minus über die 10 – in Schritten', pic: 'field', desc: 'Erst zurück bis zur 10, dann den Rest weg. Zum Beispiel: 13 ' + M + ' 5 = 13 ' + M + ' 3 ' + M + ' 2.', gen: () => steps(minus20()) },
+  { name: 'Minus über die 10 – Schritte ohne Bild', pic: 'text', desc: 'Die gleichen Schritte, jetzt ohne Bild.', gen: () => steps(minus20()) },
   { name: 'Minus über die 10', pic: 'tip', desc: 'Minus mit dem Sprung zur 10 im Kopf. Das Bild gibt es mit „Tipp“.', gen: () => single(minus20()) },
   { name: 'Gemischt', pic: 'text', desc: 'Plus und Minus gemischt. Achte auf das Rechenzeichen.', gen: () => single(chance(.5) ? plus20() : minus20()) },
   { name: 'Große Zahlen', pic: 'line', desc: 'Der Trick klappt auch mit großen Zahlen: erst bis zum vollen Zehner, dann weiter.', gen: () => single(chance(.5) ? plusBig() : minusBig(), 'big') },
 ];
 const NL = LEVELS.length;
+const goalOf = n => LEVELS[n - 1].goal || GOAL;
 
 const tok = x => (typeof x === 'object' ? '☐' : x === '-' ? M : String(x));
 function makeTask(n) {
@@ -201,20 +214,38 @@ function okText(t) {
 
 // ---- Zustand und Speichern -------------------------------------------------
 let S;
-function fresh() { return { lv: 1, stars: {}, done: [], task: null, val: [], cur: 0, bad: [], ok: [], rev: [], tries: 0, phase: 'ask', tip: false, up: false, all: false, sure: false, at: 0 }; }
+// Klick-Level: step = Schritt (Plus: 0 legen, 1 dazulegen, 2 eintippen; Minus: 0 wegnehmen, 1 eintippen),
+// n0 = blau gelegt, n1 = dazugelegt, x = weggenommen; miss = in dieser Aufgabe schon ein Fehler (Stern weg)
+function fresh() { return { lv: 1, stars: {}, done: [], task: null, val: [], cur: 0, bad: [], ok: [], rev: [], tries: 0, miss: false, step: 0, n0: 0, n1: 0, x: 0, layBad: false, adv: 0, phase: 'ask', tip: false, up: false, all: false, sure: false, at: 0 }; }
 const stars = () => S.stars[S.lv] || 0;
 function save() {
   const st = {};
-  for (let n = 1; n <= NL; n++) { const v = S.stars[n] || 0; if (v && v < GOAL) st[n] = v; }
+  for (let n = 1; n <= NL; n++) { const v = S.stars[n] || 0; if (v && v < goalOf(n)) st[n] = v; }
   const lv = S.up ? S.lv + 1 : S.lv;
   try { localStorage.setItem(STORE, JSON.stringify({ lv, stars: st, done: S.done })); } catch (e) { /* privat-Modus: dann eben ohne Speichern */ }
 }
+// Speicher von Version 1 (8 Level, Ziel 8 Sterne) auf die neuen Level-Nummern umschreiben
+function migrate(raw) {
+  const o = JSON.parse(raw), m = n => (Number.isInteger(n) && n >= 1 && n <= 8 ? MAP1[n] : 0);
+  if (!o || typeof o !== 'object') return null;
+  const d = { lv: m(o.lv), stars: {}, done: Array.isArray(o.done) ? o.done.map(m) : [] };
+  if (o.stars && typeof o.stars === 'object') for (const k in o.stars) {
+    const n = m(+k), v = o.stars[k];
+    if (n && Number.isInteger(v)) d.stars[n] = Math.min(v, goalOf(n) - 1);   // Ziel jetzt kleiner: nicht schon „voll“ laden
+  }
+  return d;
+}
 function load() {
   try {
-    const d = JSON.parse(localStorage.getItem(STORE) || 'null');
+    let d = null;
+    const raw = localStorage.getItem(STORE), old = localStorage.getItem(OLD);
+    if (raw === null && old !== null) {
+      try { d = migrate(old); } catch (e) { /* kaputter alter Speicher */ }
+      localStorage.removeItem(OLD);
+    } else d = JSON.parse(raw || 'null');
     if (!d || !Number.isInteger(d.lv) || d.lv < 1 || d.lv > NL) return;
     S.lv = d.lv;
-    for (let n = 1; n <= NL; n++) { const v = d.stars && d.stars[n]; if (Number.isInteger(v) && v > 0 && v < GOAL) S.stars[n] = v; }
+    for (let n = 1; n <= NL; n++) { const v = d.stars && d.stars[n]; if (Number.isInteger(v) && v > 0 && v < goalOf(n)) S.stars[n] = v; }
     S.done = Array.isArray(d.done) ? d.done.filter((n, i, a) => Number.isInteger(n) && n >= 1 && n <= NL && a.indexOf(n) === i) : [];
   } catch (e) { /* kaputter Speicher: neu anfangen */ }
 }
@@ -269,20 +300,66 @@ function fieldOf(t, show) {
   return { rows, c, leg };
 }
 const COUNT = { blue: 'blau', sun: 'gelb', sun2: 'hellgelb', x1: 'durchgestrichen', x2: 'durchgestrichen, gestrichelt', gap: 'leer, gesucht' };
-function drawField(f) {
-  const W = PAD * 2 + 10 * CELL + G5, H = PAD * 2 + f.rows * CELL + (f.rows - 1) * RG;
-  const cx = i => PAD + (i % 10) * CELL + (i % 10 >= 5 ? G5 : 0) + CELL / 2;
-  const cy = i => PAD + Math.floor(i / 10) * (CELL + RG) + CELL / 2;
-  const mx = PAD + 5 * CELL + G5 / 2;
+let GEO = null;   // Maße des zuletzt gezeichneten Feldes (für Klicks)
+function drawField(f, tight) {
+  const P = tight ? 4 : PAD, G = tight ? 12 : G5;   // tight: weniger Rand, damit die Plätze größer werden
+  const W = P * 2 + 10 * CELL + G, H = P * 2 + f.rows * CELL + (f.rows - 1) * RG;
+  const cx = i => P + (i % 10) * CELL + (i % 10 >= 5 ? G : 0) + CELL / 2;
+  const cy = i => P + Math.floor(i / 10) * (CELL + RG) + CELL / 2;
+  const mx = P + 5 * CELL + G / 2;
+  GEO = { P, G, W, H, mx, cx, cy };
   let g = '<rect x="1" y="1" width="' + (W - 2) + '" height="' + (H - 2) + '" rx="14" fill="#fffdf8" stroke="#0a2f39" stroke-width="2"/>';
-  g += '<line x1="' + mx + '" y1="' + (PAD - 4) + '" x2="' + mx + '" y2="' + (H - PAD + 4) + '" stroke="#8fa3a8" stroke-width="3" stroke-linecap="round"/>';
-  if (f.rows === 2) g += '<line x1="' + PAD + '" y1="' + (PAD + CELL + RG / 2) + '" x2="' + (W - PAD) + '" y2="' + (PAD + CELL + RG / 2) + '" stroke="#d3dcde" stroke-width="2"/>';
+  g += '<line x1="' + mx + '" y1="' + (P - 4) + '" x2="' + mx + '" y2="' + (H - P + 4) + '" stroke="#8fa3a8" stroke-width="3" stroke-linecap="round"/>';
+  if (f.rows === 2) g += '<line x1="' + P + '" y1="' + (P + CELL + RG / 2) + '" x2="' + (W - P) + '" y2="' + (P + CELL + RG / 2) + '" stroke="#d3dcde" stroke-width="2"/>';
   f.c.forEach((s, i) => { g += dot(s, cx(i), cy(i)); });
   el.svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
   el.svg.innerHTML = g;
   const n = {}; f.c.forEach(s => { if (s && s !== 'empty') n[s] = (n[s] || 0) + 1; });
   el.svg.setAttribute('aria-label', (f.rows === 2 ? 'Zwanzigerfeld: ' : 'Zehnerfeld: ') + Object.keys(n).map(s => n[s] + ' ' + COUNT[s]).join(', '));
   el.legend.innerHTML = f.leg.map(([s, txt]) => '<span>' + chip(s) + txt + '</span>').join('');
+}
+
+// ---- Klick-Level: Plättchen legen / wegnehmen ---------------------------------
+const isKlick = () => LEVELS[S.lv - 1].pic === 'klick';
+const layN = t => (t.op === '+' ? 2 : 1);                          // so viele Leg-Schritte vor dem Eintippen
+const layStep = () => isKlick() && S.phase === 'ask' && S.step < layN(S.task);
+// Menge, die das Kind im aktuellen Schritt legt, und ihr Bereich
+function amount() {
+  const t = S.task;
+  if (t.op === '-') return { v: S.x, max: t.a, set: v => { S.x = v; } };
+  if (S.step === 0) return { v: S.n0, max: 20, set: v => { S.n0 = v; } };
+  return { v: S.n1, max: 20 - S.n0, set: v => { S.n1 = v; } };
+}
+// Tipp auf Platz k (1–20): bis dorthin füllen bzw. ab dort wegnehmen; Tipp auf den letzten Platz nimmt eins zurück
+function tap(k) {
+  const t = S.task, a = amount();
+  if (t.op === '+') {
+    const base = S.step === 0 ? 0 : S.n0;
+    if (k <= base) return;                                         // blaue Plättchen bleiben liegen
+    a.set(k === base + a.v ? k - 1 - base : k - base);
+  } else {
+    if (k > t.a) return;                                           // leerer Platz: nichts zum Wegnehmen
+    a.set(k === t.a - S.x + 1 ? S.x - 1 : t.a - k + 1);
+  }
+  S.layBad = false; S.adv = 0; render();
+}
+function adjust(d) { const a = amount(); a.set(Math.max(0, Math.min(a.max, a.v + d))); S.layBad = false; S.adv = 0; render(); }
+function klickField() {
+  const t = S.task, c = Array(20).fill('empty'), leg = [];
+  if (t.op === '+') {
+    for (let i = 0; i < S.n0; i++) c[i] = 'blue';
+    for (let i = S.n0; i < S.n0 + S.n1; i++) c[i] = i < 10 ? 'sun' : 'sun2';
+    if (S.step > 0) leg.push(['blue', '<b>' + t.a + '</b>'], ['sun', 'bis zur 10'], ['sun2', 'dazu']);
+  } else {
+    for (let i = 0; i < t.a; i++) c[i] = i < t.a - S.x ? 'blue' : i >= 10 ? 'x1' : 'x2';
+    leg.push(['blue', '<b>' + t.a + '</b>'], ['x1', 'weg bis zur 10'], ['x2', 'weg']);
+  }
+  return { rows: 2, c, leg };
+}
+function klickAsk() {
+  const t = S.task;
+  if (S.step >= layN(t)) return 'Tippe die Zahlen ein.';
+  return t.op === '-' ? 'Nimm ' + t.b + ' weg.' : S.step === 0 ? 'Lege die ' + t.a + '.' : 'Lege ' + t.b + ' dazu.';
 }
 
 // ---- Rechenstrich (große Zahlen) -------------------------------------------
@@ -320,8 +397,15 @@ function tipText() {
       : 'Rechts vom Strich sind alle 5 Plätze leer. Links ' + (5 - t.a === 1 ? 'ist' : 'sind') + ' auch noch ' + (5 - t.a) + ' leer. Wie viele sind das zusammen?';
   }
   if (t.kind === 'split') return t.hide === 'right' ? 'Von ' + t.p + ' bis ' + t.n + ': Wie viele fehlen? Schau auf die leeren Kreise.' : 'Von ' + t.q + ' bis ' + t.n + ': Wie viele fehlen? Schau auf die leeren Kreise.';
-  const o = opS(t.op);
+  const o = opS(t.op), pic = LEVELS[S.lv - 1].pic;
+  if (layStep()) {
+    if (t.op === '-') return 'Tippe auf das Plättchen, ab dem du wegnehmen willst. Nimm erst die untere Reihe weg, dann bist du bei 10.';
+    if (S.step === 0) return 'Tippe auf den Platz, bis zu dem die Plättchen liegen sollen.' + (t.a > 5 ? ' Die ' + t.a + ' ist 5 und ' + (t.a - 5) + '.' : '');
+    return 'Fülle erst die obere Reihe bis zur 10. Dann lege den Rest in die untere Reihe.';
+  }
   if (t.kind === 'steps') {
+    if (i === 0 && pic === 'text') return t.op === '+' ? 'Von ' + t.a + ' bis zur 10: Wie viel fehlt?<span class="calc">' + t.a + ' + ? = 10</span>' : 'Von ' + t.a + ' zurück bis zur 10: Wie viel nimmst du weg?<span class="calc">' + t.a + ' ' + M + ' ? = 10</span>';
+    if (i === 0 && pic === 'klick') return t.op === '+' ? 'Von ' + t.a + ' bis zur 10: Wie viele gelbe Plättchen liegen oben?' : 'Von ' + t.a + ' zurück bis zur 10: Wie viele Plättchen hast du unten weggenommen?';
     if (i === 0) return t.op === '+' ? 'Von ' + t.a + ' bis zur 10: Wie viele Plätze sind oben noch leer?' : 'Von ' + t.a + ' zurück bis zur 10: Wie viele Punkte sind in der unteren Reihe?';
     if (i === 1) return 'Die ' + t.b + ' teilst du auf. ' + t.p1 + ' hast du schon ' + (t.op === '+' ? 'dazu getan' : 'weggenommen') + '. <span class="calc">' + t.b + ' = ' + t.p1 + ' + ?</span>';
     return 'Du bist jetzt genau bei 10. <span class="calc">10 ' + o + ' ' + t.p2 + ' = ?</span>';
@@ -364,9 +448,11 @@ function wrongText(t, v, wrong) {
 
 // ---- Darstellung ----------------------------------------------------------
 const show = x => (x === '-' ? M : String(x));
-function buildEq() {
-  const t = S.task;
-  el.eq.innerHTML = t.eq.map(g => '<span class="grp">' + g.map(x => typeof x === 'object'
+function buildEq(force) {
+  const t = S.task, part = layStep(), k = t.key + (part ? ':lay' : '');   // beim Legen nur die Aufgabe, ohne Kästchen
+  if (!force && el.eq.dataset.k === k) return;
+  el.eq.dataset.k = k;
+  el.eq.innerHTML = (part ? t.eq.slice(0, 1) : t.eq).map(g => '<span class="grp">' + g.map(x => typeof x === 'object'
     ? '<button type="button" class="slot" data-s="' + x.s + '"><span class="box"></span><span class="lab">' + t.slots[x.s].lab + '</span></button>'
     : '<span class="t">' + show(x) + '</span>').join('') + '</span>').join('');
 }
@@ -387,20 +473,35 @@ function updateEq() {
 function picture() {
   const t = S.task, L = LEVELS[S.lv - 1], over = S.phase !== 'ask', sol = S.phase === 'shown';
   let mode = null;
-  if (L.pic === 'field') mode = 'field';
+  if (L.pic === 'field' || L.pic === 'klick') mode = 'field';
   else if (L.pic === 'line') mode = S.tip || sol ? 'line' : null;
   else if (L.pic === 'tip') mode = S.tip || sol ? 'field' : null;
   else mode = sol ? 'field' : null;
   el.pic.hidden = !mode;
+  el.pic.classList.toggle('wide', L.pic === 'klick');
   if (mode === 'line') drawLine(t, over);
+  else if (L.pic === 'klick') drawField(over ? fieldOf(t, { solved: true, p1: true, p2: true }) : klickField(), true);
   else if (mode === 'field') {
     const all = over || L.pic !== 'field';          // Tipp-Bild: beide Teile; Schritt-Level: was schon richtig ist
     drawField(fieldOf(t, { solved: over || S.rev[0], p1: all || S.rev[0], p2: all || (S.rev[0] && S.rev[1]) }));
   }
+  // beim Legen ist das Feld ein Bedienelement (Tippen, Pfeiltasten)
+  const lay = layStep(), svg = el.svg;
+  svg.classList.toggle('tap', lay);
+  if (lay) {
+    const a = amount(), txt = t.op === '-' ? a.v + ' weggenommen' : S.step === 0 ? a.v + ' gelegt' : t.a + ' blau, ' + a.v + ' dazugelegt';
+    svg.setAttribute('tabindex', '0'); svg.setAttribute('role', 'slider');
+    svg.setAttribute('aria-label', 'Zwanzigerfeld: ' + txt);
+    svg.setAttribute('aria-valuetext', txt);
+    svg.setAttribute('aria-valuenow', a.v); svg.setAttribute('aria-valuemin', 0); svg.setAttribute('aria-valuemax', a.max);
+  } else {
+    svg.removeAttribute('tabindex'); svg.setAttribute('role', 'img');
+    ['aria-valuetext', 'aria-valuenow', 'aria-valuemin', 'aria-valuemax'].forEach(x => svg.removeAttribute(x));
+  }
   return !!mode;
 }
 function render() {
-  const t = S.task, L = LEVELS[S.lv - 1], ask = S.phase === 'ask', st = stars();
+  const t = S.task, L = LEVELS[S.lv - 1], ask = S.phase === 'ask', st = stars(), goal = goalOf(S.lv);
   el.levels.querySelectorAll('[data-lv]').forEach(b => {
     const n = +b.dataset.lv, d = S.done.includes(n);
     b.setAttribute('aria-pressed', String(n === S.lv));
@@ -411,7 +512,10 @@ function render() {
   rs.textContent = S.sure ? 'Wirklich alles löschen?' : 'Neu starten';
   rs.classList.toggle('sure', S.sure);
   el.lvdesc.innerHTML = '<b>Level ' + S.lv + ' von ' + NL + ': ' + L.name + '.</b> <span class="d">' + L.desc + '</span>';
-  el.ask.textContent = t.ask;
+  el.task.classList.toggle('klick', L.pic === 'klick');
+  el.pad.classList.toggle('lay', layStep());
+  el.ask.textContent = L.pic === 'klick' && ask ? klickAsk() : t.ask;
+  buildEq();
   updateEq();
   if (ask && el.eq.contains(document.activeElement)) focusSlot();
   el.go.textContent = ask ? 'Prüfen' : S.up ? 'Weiter zu Level ' + (S.lv + 1) : 'Weiter';
@@ -423,8 +527,8 @@ function render() {
   el.coach.hidden = !coach;
   if (el.coach.innerHTML !== coach) el.coach.innerHTML = coach;
   el.coach.classList.toggle('noarrow', !pic);
-  el.dots.innerHTML = Array.from({ length: GOAL }, (_, i) => '<i class="' + (i < st ? 'on' : '') + '"></i>').join('');
-  el.prog.innerHTML = 'Sterne: <b>' + st + ' von ' + GOAL + '</b>';
+  el.dots.innerHTML = Array.from({ length: goal }, (_, i) => '<i class="' + (i < st ? 'on' : '') + '"></i>').join('');
+  el.prog.innerHTML = 'Sterne: <b>' + st + ' von ' + goal + '</b>';
   const done = S.phase === 'ok' && (S.up || S.all);
   el.done.hidden = !done;
   el.done.textContent = !done ? '' : S.up ? 'Geschafft! Weiter mit Level ' + (S.lv + 1) + ': ' + LEVELS[S.lv].name + '.' : (S.done.length >= NL ? 'Super! Du hast alle ' + NL + ' Level geschafft!' : 'Super! Level ' + NL + ' geschafft!') + ' Du kannst hier weiter üben.';
@@ -436,16 +540,16 @@ function newTask() {
   const last = S.task && S.task.lv === S.lv ? S.task.key : null;
   let t;
   for (let n = 0; n < 50; n++) { t = makeTask(S.lv); if (t.key !== last) break; }
-  Object.assign(S, { task: t, val: t.slots.map(() => ''), cur: 0, bad: [], ok: [], rev: [], tries: 0, phase: 'ask', tip: false });
-  const had = el.eq.contains(document.activeElement);
-  buildEq(); fb(); save(); render();
+  Object.assign(S, { task: t, val: t.slots.map(() => ''), cur: 0, bad: [], ok: [], rev: [], tries: 0, miss: false, step: 0, n0: 0, n1: 0, x: 0, layBad: false, adv: 0, phase: 'ask', tip: false });
+  const had = el.eq.contains(document.activeElement) || document.activeElement === el.svg;
+  buildEq(true); fb(); save(); render();
   if (had) focusSlot();
 }
 function enterLevel(n) {
   n = Math.max(1, Math.min(NL, Math.round(n) || 1));
-  if (S.up && S.stars[S.lv] >= GOAL) S.stars[S.lv] = 0;
+  if (S.up && S.stars[S.lv] >= goalOf(S.lv)) S.stars[S.lv] = 0;
   S.lv = n; S.up = false; S.all = false;
-  if (stars() >= GOAL) S.stars[n] = 0;
+  if (stars() >= goalOf(n)) S.stars[n] = 0;
   newTask();
 }
 function next() {
@@ -453,10 +557,40 @@ function next() {
   if (S.all) { S.stars[S.lv] = 0; S.all = false; }
   newTask();
 }
-function focusSlot() { const b = el.eq.querySelector('[data-s="' + S.cur + '"]'); if (b) b.focus({ preventScroll: true }); }
+function focusSlot() { const b = layStep() ? el.svg : el.eq.querySelector('[data-s="' + S.cur + '"]'); if (b) b.focus({ preventScroll: true }); }
+// erster Fehler in einer Aufgabe kostet einen Stern (einmal pro Aufgabe)
+function miss() { if (!S.miss) { S.miss = true; S.stars[S.lv] = Math.max(0, stars() - 1); } }
+// Klick-Level: gelegte Menge im aktuellen Schritt prüfen
+function checkLay() {
+  const t = S.task, plus = t.op === '+', first = plus && S.step === 0;
+  const want = first ? t.a : t.b, have = amount().v;
+  if (!have) { fb('bad', first ? 'Tippe auf einen Platz im Feld.' : plus ? 'Lege zuerst Plättchen dazu.' : 'Tippe zuerst auf ein Plättchen.'); return render(); }
+  if (S.layBad) return render();                   // Feld nicht geändert: kein zweiter Versuch verbraucht
+  if (have === want) {
+    S.step++; S.tries = 0; S.adv = Date.now();
+    fb('ok', first ? 'Richtig! Das sind <b>' + want + '</b>.' : (plus ? 'Gut gelegt!' : 'Gut weggenommen!') + ' Jetzt tippe die Zahlen ein.');
+    const a = document.activeElement, back = !a || a === document.body || a === el.svg;
+    render();
+    if (back) focusSlot();
+    return;
+  }
+  miss(); S.tries++; S.at = Date.now();
+  if (S.tries >= 2) {
+    S.phase = 'shown';
+    fb('bad', 'Das war noch nicht richtig. Schau dir den Weg an. Dann drücke <b>Weiter</b>.');
+  } else {
+    S.layBad = true;
+    fb('bad', (Math.abs(have - want) === 1 ? 'Knapp daneben! ' : 'Noch nicht. ')
+      + (first ? 'Das sind <b>' + have + '</b>. Lege die <b>' + want + '</b>.' : plus ? 'Du hast <b>' + have + '</b> dazugelegt. Lege <b>' + want + '</b> dazu.' : 'Du hast <b>' + have + '</b> weggenommen. Nimm <b>' + want + '</b> weg.')
+      + ' Versuch es noch einmal.');
+  }
+  save(); render();
+}
 function reshake() { el.eq.querySelectorAll('.slot.bad').forEach(b => b.classList.remove('bad')); void el.eq.offsetWidth; }
 function check() {
   if (S.phase !== 'ask') { if (Date.now() - S.at > 600) next(); return; }   // Doppeltipp überspringt die Rückmeldung nicht
+  if (Date.now() - S.adv < 600) return;            // Doppeltipp nach geschafftem Leg-Schritt (ohne neue Eingabe) prüft nicht gleich den nächsten
+  if (layStep()) return checkLay();
   const t = S.task, n = t.slots.length;
   const empty = t.slots.map((_, i) => i).filter(i => S.val[i] === '');
   if (empty.length) {
@@ -470,17 +604,16 @@ function check() {
   t.ans.forEach((x, i) => { if (v[i] === x) S.rev[i] = true; });
   if (!wrong.length) {
     S.phase = 'ok'; S.bad = [];
-    if (S.tries === 0) {
+    if (!S.miss) {
       S.stars[S.lv] = stars() + 1;
-      if (stars() >= GOAL) {
+      if (stars() >= goalOf(S.lv)) {
         if (!S.done.includes(S.lv)) S.done.push(S.lv);
         if (S.lv < NL) S.up = true; else S.all = true;
       }
     }
     fb('ok', 'Richtig! <b>' + okText(t) + '</b>');
   } else {
-    S.tries++;
-    if (S.tries === 1) S.stars[S.lv] = Math.max(0, stars() - 1);
+    S.tries++; miss();
     if (S.tries >= 2) {
       S.phase = 'shown'; S.bad = [];
       fb('bad', 'Das war noch nicht richtig. Schau dir den Weg an. Dann drücke <b>Weiter</b>.');
@@ -498,8 +631,9 @@ function key(k) {
   if (S.phase !== 'ask') return;
   const n = S.task.slots.length, i = S.cur;
   if (k === 'tip') { S.tip = !S.tip; return render(); }
+  if (layStep()) { if (k === 'left' || k === 'right') adjust(k === 'left' ? -1 : 1); return; }   // beim Legen: Pfeile ändern die Menge
   if (k === 'left' || k === 'right') { S.cur = Math.max(0, Math.min(n - 1, i + (k === 'left' ? -1 : 1))); return render(); }
-  const touch = j => { S.bad = S.bad.filter(x => x !== j); S.ok = S.ok.filter(x => x !== j); };
+  const touch = j => { S.bad = S.bad.filter(x => x !== j); S.ok = S.ok.filter(x => x !== j); S.adv = 0; };
   if (/^\d$/.test(k)) {
     const sl = S.task.slots[i], v = S.val[i];
     // einstellige Kästchen: neue Ziffer ersetzt die alte; rote Kästchen: neu anfangen
@@ -516,7 +650,13 @@ function key(k) {
 
 // ---- Eingabe --------------------------------------------------------------
 $('pad').addEventListener('mousedown', e => e.preventDefault());   // Fokus bleibt im Kästchen, Enter prüft weiter
-$('pad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b && !b.disabled) { key(b.dataset.k); if (/^([0-9]|back)$/.test(b.dataset.k) && S.phase === 'ask') focusSlot(); } });   // nach Ziffer: Enter prüft
+$('pad').addEventListener('click', e => {
+  const b = e.target.closest('[data-k]'), dig = b && /^([0-9]|back)$/.test(b.dataset.k);
+  if (!b || b.disabled) return;
+  if (dig && Date.now() - S.adv < 400) return;   // Doppeltipp auf Prüfen nach dem Legen: an der Stelle liegen jetzt Ziffern
+  key(b.dataset.k);
+  if (dig && S.phase === 'ask') focusSlot();     // nach Ziffer: Enter prüft
+});
 el.eq.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b && S.phase === 'ask') { S.cur = +b.dataset.s; render(); } });
 el.eq.addEventListener('focusin', e => { const b = e.target.closest('[data-s]'); if (b && S.phase === 'ask' && S.cur !== +b.dataset.s) { S.cur = +b.dataset.s; render(); } });
 document.addEventListener('keydown', e => {
@@ -528,7 +668,8 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.closest && e.target.closest('#pad')) return;   // Tipp/Taste mit Tastatur bedient
   if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) key('go'); return; }
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); return key(e.key === 'ArrowLeft' ? 'left' : 'right'); }
-  if (e.key === 'Tab' && S.phase === 'ask') {
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && e.target === el.svg) { e.preventDefault(); return key(e.key === 'ArrowDown' ? 'left' : 'right'); }
+  if (e.key === 'Tab' && S.phase === 'ask' && !layStep()) {
     // Tab wechselt das Kästchen; am ersten/letzten Kästchen geht der Fokus normal weiter
     const a = document.activeElement, n = S.task.slots.length;
     if (a && a !== document.body && !el.eq.contains(a)) return;
@@ -536,6 +677,17 @@ document.addEventListener('keydown', e => {
     if (j < 0 || j >= n) return;
     e.preventDefault(); S.cur = j; render(); focusSlot();
   }
+});
+// Klick/Tipp ins Feld: die ganze Zelle (samt Lücken daneben) zählt als Zielfläche
+let lastTap = { k: 0, t: 0 };   // Doppeltipp auf denselben Platz zählt einmal (sonst nimmt der 2. Tipp eins zurück)
+el.svg.addEventListener('click', e => {
+  if (!layStep() || !GEO) return;
+  const r = el.svg.getBoundingClientRect(), f = GEO.W / r.width;
+  const x = (e.clientX - r.left) * f, y = (e.clientY - r.top) * f, { P, G, mx } = GEO;
+  const col = x < mx ? Math.max(0, Math.min(4, Math.floor((x - P) / CELL))) : Math.max(5, Math.min(9, 5 + Math.floor((x - P - 5 * CELL - G) / CELL)));
+  const k = (y < P + CELL + RG / 2 ? 0 : 10) + col + 1, now = Date.now(), twice = k === lastTap.k && now - lastTap.t < 400;
+  lastTap = { k, t: now };
+  if (!twice) tap(k);
 });
 el.levels.innerHTML = LEVELS.map((L, i) => '<button type="button" data-lv="' + (i + 1) + '" title="Level ' + (i + 1) + ': ' + L.name + '">' + (i + 1) + '<span class="ck" aria-hidden="true" hidden>✓</span></button>').join('')
   + '<button type="button" data-restart="1" class="restart">Neu starten</button>';
@@ -557,7 +709,10 @@ window.ZT = {
   LEVELS,
   makeTask: n => makeTask(n),
   setLevel: n => enterLevel(n),
-  state: () => JSON.parse(JSON.stringify({ lv: S.lv, stars: stars(), goal: GOAL, starsByLevel: S.stars, done: S.done, phase: S.phase, task: S.task, val: S.val, cur: S.cur, tries: S.tries, tip: S.tip, up: S.up, allDone: S.all })),
+  state: () => JSON.parse(JSON.stringify({ lv: S.lv, stars: stars(), goal: goalOf(S.lv), starsByLevel: S.stars, done: S.done, phase: S.phase, task: S.task, val: S.val, cur: S.cur, tries: S.tries, miss: S.miss, tip: S.tip, up: S.up, allDone: S.all,
+    klick: isKlick(), lay: layStep(), step: S.step, blue: S.task.op === '-' ? S.task.a : S.n0, added: S.n1, taken: S.x })),
+  // Bildschirm-Mitte von Platz k (1–20) im Feld, für echte Klicks in Tests
+  cell: k => { const r = el.svg.getBoundingClientRect(), f = r.width / GEO.W; return { x: r.left + GEO.cx(k - 1) * f, y: r.top + GEO.cy(k - 1) * f, size: CELL * f }; },
 };
 }
 </script>
