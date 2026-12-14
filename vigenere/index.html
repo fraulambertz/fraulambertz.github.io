@@ -185,7 +185,7 @@ klar.addEventListener("input", () => { lastSource = "klar"; convert(); });
 geheim.addEventListener("input", () => { lastSource = "geheim"; convert(); });
 $("clear").addEventListener("click", () => { wort.value = klar.value = geheim.value = ""; lastSource = "klar"; klar.focus(); });
 
-// ---- ✎ öffnet zuerst die Passwortfrage. Passwort = Lösung von Aufgabe 1 a auf dem Arbeitsblatt
+// ---- ✎ öffnet zuerst die Passwortfrage. Passwort = Lösung von Aufgabe 1 b auf dem Arbeitsblatt
 //      (hier nur als SHA-256; ändern: NOTIZEN.md beim Arbeitsblatt). Gilt, bis die Seite neu geladen wird.
 const PASS = "5166968f19652ad156794d0545f0aaa980328253bd8f2515842ecdc043e77f82";
 let unlocked = false, open = false;
