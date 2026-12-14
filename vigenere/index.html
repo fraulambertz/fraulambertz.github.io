@@ -129,8 +129,8 @@ for (let r = 0; r <= N; r++) {
   }
 }
 
-// ---- Auswahl: k = Klartext (Spalte), w = Schlüssel (Zeile); Start wie im Beispiel auf dem Arbeitsblatt (H, E)
-const sel = { k: 7, w: 4 };
+// ---- Auswahl: k = Klartext (Spalte), w = Schlüssel (Zeile); Start wie im Beispiel auf dem Arbeitsblatt (I, D)
+const sel = { k: 8, w: 3 };
 function draw() {
   const R = sel.w + 1, C = sel.k + 1;
   for (let r = 0; r <= N; r++) for (let c = 0; c <= N; c++) {
@@ -187,7 +187,7 @@ $("clear").addEventListener("click", () => { wort.value = klar.value = geheim.va
 
 // ---- ✎ öffnet zuerst die Passwortfrage. Passwort = Lösung von Aufgabe 1 a auf dem Arbeitsblatt
 //      (hier nur als SHA-256; ändern: NOTIZEN.md beim Arbeitsblatt). Gilt, bis die Seite neu geladen wird.
-const PASS = "1de5cbaa78578855712186079da51b44eca0b9918910dc429f3a062df533b263";
+const PASS = "5166968f19652ad156794d0545f0aaa980328253bd8f2515842ecdc043e77f82";
 let unlocked = false, open = false;
 function showPanel() {
   $("lock").hidden = !open || unlocked;
