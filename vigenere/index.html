@@ -10,7 +10,7 @@
 <style>
 /* Schwester der Cäsar-Scheibe: gleiche Schrift, gleiche Farben (Klartext blau, Geheimtext rot), Schlüsselwort gelb
    wie auf dem Arbeitsblatt. Das Quadrat ist das Werkzeug: antippen oder ziehen, das Kreuz ersetzt das Lineal.
-   Drei große Karten zeigen die Buchstaben. Textfelder zum Prüfen liegen hinter dem ✎ unten rechts. */
+   Drei große Karten zeigen die Buchstaben. Der Übersetzer (Textfelder) liegt hinter dem ✎ unten rechts und braucht ein Passwort. */
 :root{color-scheme:light;--bg:#fff;--rim:#c9d3ea;--ink:#12203f;--soft:#56627f;
   --plain:#dce8ff;--plainink:#12306e;--plainsep:#b3c8f0;
   --word:#fff0b8;--wordink:#6b4a00;--wordsep:#e6c65a;--wordmax:#e0a800;
@@ -59,6 +59,9 @@ h1{font-size:clamp(26px,3.6vw,40px);line-height:1.1;letter-spacing:-.02em;margin
 #wort{background:var(--word);color:var(--wordink);border-color:var(--wordsep)}
 #klar{background:var(--plain);color:var(--plainink);border-color:var(--plainsep)}
 #geheim{background:var(--codepale);color:var(--codeink);border-color:var(--codesep)}
+#pass{background:#fff;border-color:var(--rim)}
+.open{justify-self:start;border:0;border-radius:14px;background:var(--hub);color:#fff;font-weight:700;padding:10px 22px;min-height:48px;cursor:pointer}
+.wrong{margin:0;min-height:1.5em;font-weight:700;color:var(--codeink)}
 .small{justify-self:start;border:2px solid var(--rim);background:transparent;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;color:var(--soft)}
 .note{color:var(--soft);font-size:14px;margin:0}
 .secret{display:block;margin:0 max(16px,3vw) 12px auto;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--soft);font-size:20px;cursor:pointer;opacity:.35}
@@ -86,11 +89,18 @@ h1{font-size:clamp(26px,3.6vw,40px);line-height:1.1;letter-spacing:-.02em;margin
         <div class="card g"><b>Geheimtext</b><span class="big" id="bigG" aria-live="polite"></span></div>
       </div>
 
+      <form class="texts" id="lock" hidden>
+        <div class="field"><label for="pass">🔒 Passwort</label>
+          <input id="pass" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-describedby="wrong"></div>
+        <button class="open">Freischalten</button>
+        <p class="wrong" id="wrong" role="status"></p>
+      </form>
+
       <section class="texts" id="texts" hidden>
-        <div class="field"><label for="wort">Schlüsselwort</label>
-          <input id="wort" placeholder="Zuerst das Schlüsselwort …" spellcheck="false" autocomplete="off"></div>
         <div class="field"><label for="klar">Klartext</label>
           <textarea id="klar" placeholder="Schreib hier deine Nachricht …" spellcheck="false" autocomplete="off"></textarea></div>
+        <div class="field"><label for="wort">Schlüsselwort</label>
+          <input id="wort" placeholder="Das Schlüsselwort …" spellcheck="false" autocomplete="off"></div>
         <div class="field"><label for="geheim">Geheimtext</label>
           <textarea id="geheim" placeholder="… oder hier eine Geheimnachricht." spellcheck="false" autocomplete="off"></textarea></div>
         <button class="small" id="clear">Felder leeren</button>
@@ -100,7 +110,7 @@ h1{font-size:clamp(26px,3.6vw,40px);line-height:1.1;letter-spacing:-.02em;margin
   </div>
 </div>
 
-<button class="secret" id="secret" aria-expanded="false" aria-controls="texts" aria-label="Textfelder zeigen">✎</button>
+<button class="secret" id="secret" aria-expanded="false" aria-controls="lock texts" aria-label="Übersetzer zeigen">✎</button>
 
 <script>
 const N = 26, ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -173,14 +183,29 @@ function convert() {
 wort.addEventListener("input", convert);
 klar.addEventListener("input", () => { lastSource = "klar"; convert(); });
 geheim.addEventListener("input", () => { lastSource = "geheim"; convert(); });
-$("clear").addEventListener("click", () => { wort.value = klar.value = geheim.value = ""; lastSource = "klar"; wort.focus(); });
-$("secret").addEventListener("click", () => {
-  const open = $("texts").hidden;
-  $("texts").hidden = !open;
+$("clear").addEventListener("click", () => { wort.value = klar.value = geheim.value = ""; lastSource = "klar"; klar.focus(); });
+
+// ---- ✎ öffnet zuerst die Passwortfrage. Passwort = Lösung von Aufgabe 1 a auf dem Arbeitsblatt
+//      (hier nur als SHA-256; ändern: NOTIZEN.md beim Arbeitsblatt). Gilt, bis die Seite neu geladen wird.
+const PASS = "1de5cbaa78578855712186079da51b44eca0b9918910dc429f3a062df533b263";
+let unlocked = false, open = false;
+function showPanel() {
+  $("lock").hidden = !open || unlocked;
+  $("texts").hidden = !open || !unlocked;
   $("secret").setAttribute("aria-expanded", open);
-  $("secret").setAttribute("aria-label", open ? "Textfelder verstecken" : "Textfelder zeigen");
-  if (open) wort.focus();
+  $("secret").setAttribute("aria-label", open ? "Übersetzer verstecken" : "Übersetzer zeigen");
+  if (open) (unlocked ? klar : $("pass")).focus();
+}
+$("secret").addEventListener("click", () => { open = !open; showPanel(); });
+$("lock").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const typed = new TextEncoder().encode(clean($("pass").value).replace(/[^A-Z]/g, ""));
+  const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", typed))].map(b => b.toString(16).padStart(2, "0")).join("");
+  unlocked = hash === PASS;
+  $("wrong").textContent = unlocked ? "" : "Das Passwort stimmt noch nicht.";
+  if (unlocked) showPanel(); else $("pass").select();
 });
+$("pass").addEventListener("input", () => { $("wrong").textContent = ""; });
 
 draw();
 </script>
