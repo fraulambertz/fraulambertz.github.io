@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigenère-Quadrat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* Schwester der Cäsar-Scheibe: gleiche Schrift, gleiche Farben (Klartext blau, Geheimtext rot), Schlüsselwort gelb
+   wie auf dem Arbeitsblatt. Das Quadrat ist das Werkzeug: antippen oder ziehen, das Kreuz ersetzt das Lineal.
+   Drei große Karten zeigen die Buchstaben. Textfelder zum Prüfen liegen hinter dem ✎ unten rechts. */
+:root{color-scheme:light;--bg:#fff;--rim:#c9d3ea;--ink:#12203f;--soft:#56627f;
+  --plain:#dce8ff;--plainink:#12306e;--plainsep:#b3c8f0;
+  --word:#fff0b8;--wordink:#6b4a00;--wordsep:#e6c65a;--wordmax:#e0a800;
+  --code:#d63a30;--codepale:#ffe3e0;--codeink:#8f1d17;--codesep:#f3b3ac;--way:#e4e8f1;--hub:#1d4fd1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:17px/1.5 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:18px max(16px,3vw) 8px}
+h1{font-size:clamp(26px,3.6vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0 48px 4px 0}
+.intro{margin:0 0 16px;color:var(--soft)}
+.main{display:grid;grid-template-columns:auto minmax(300px,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+
+/* Quadrat: 27 × 27 gleich große Felder, Schrift wächst mit */
+.square{--s:min(62vw,calc(100vh - 150px),700px);width:var(--s);height:var(--s);display:grid;
+  grid-template-columns:repeat(27,1fr);grid-template-rows:repeat(27,1fr);font-size:calc(var(--s)/27*.62);
+  line-height:1;border:1px solid var(--rim);border-radius:8px;overflow:hidden;
+  touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.square span{display:grid;place-items:center;border-right:1px solid #e9edf6;border-bottom:1px solid #e9edf6}
+.square .top{background:var(--plain);color:var(--plainink);font-weight:800}
+.square .left{background:var(--word);color:var(--wordink);font-weight:800}
+.square .way{background:var(--way)}
+.square .top.on{background:var(--plainink);color:#fff}
+.square .left.on{background:var(--wordmax);color:#000}
+.square .hit{background:var(--code);color:#fff;font-weight:800}
+
+.side{display:grid;gap:18px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{border-radius:16px;padding:10px 8px 12px;text-align:center;display:grid;gap:8px;align-content:start;border:3px solid}
+.card b{font-size:15px;line-height:1.2}
+.card .big{font-size:clamp(48px,7vw,72px);line-height:1;font-weight:800}
+.card.k{background:var(--plain);color:var(--plainink);border-color:var(--plainsep)}
+.card.w{background:var(--word);color:var(--wordink);border-color:var(--wordsep)}
+.card.g{background:var(--code);color:#fff;border-color:var(--code)}
+.steps{display:flex;gap:6px;justify-content:center}
+.steps button{flex:1;max-width:56px;min-height:46px;border:0;border-radius:12px;background:#fff;font-size:24px;line-height:1;font-weight:800;cursor:pointer;touch-action:manipulation}
+:is(button,input,textarea):focus-visible{outline:3px solid var(--hub);outline-offset:2px}
+
+.texts{display:grid;gap:12px}
+.texts[hidden]{display:none}
+.field{display:grid;gap:4px}
+.field label{font-weight:700}
+.field :is(input,textarea){width:100%;border-radius:14px;border:3px solid;padding:8px 14px;font-size:20px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.field textarea{min-height:66px;resize:vertical;line-height:1.35}
+::placeholder{color:rgba(0,0,0,.5);font-weight:400;letter-spacing:0;text-transform:none}
+#wort{background:var(--word);color:var(--wordink);border-color:var(--wordsep)}
+#klar{background:var(--plain);color:var(--plainink);border-color:var(--plainsep)}
+#geheim{background:var(--codepale);color:var(--codeink);border-color:var(--codesep)}
+.small{justify-self:start;border:2px solid var(--rim);background:transparent;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;color:var(--soft)}
+.note{color:var(--soft);font-size:14px;margin:0}
+.secret{display:block;margin:0 max(16px,3vw) 12px auto;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--soft);font-size:20px;cursor:pointer;opacity:.35}
+.secret:hover,.secret:focus-visible,.secret[aria-expanded=true]{opacity:.9}
+@media (max-width:820px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .square{--s:min(calc(100vw - 32px),700px);justify-self:center}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔐 Vigenère-Quadrat</h1>
+  <p class="intro">Tippe oben und links auf einen Buchstaben. Am Treffpunkt steht der Geheimbuchstabe.</p>
+
+  <div class="main">
+    <div class="square" id="square" aria-hidden="true"></div>
+
+    <div class="side">
+      <div class="cards">
+        <div class="card k"><b>Klartext</b><span class="big" id="bigK"></span>
+          <div class="steps"><button data-step="k-1" aria-label="Klartext: Buchstabe zurück">−</button><button data-step="k1" aria-label="Klartext: Buchstabe vor">+</button></div></div>
+        <div class="card w"><b>Schlüssel</b><span class="big" id="bigW"></span>
+          <div class="steps"><button data-step="w-1" aria-label="Schlüssel: Buchstabe zurück">−</button><button data-step="w1" aria-label="Schlüssel: Buchstabe vor">+</button></div></div>
+        <div class="card g"><b>Geheimtext</b><span class="big" id="bigG" aria-live="polite"></span></div>
+      </div>
+
+      <section class="texts" id="texts" hidden>
+        <div class="field"><label for="wort">Schlüsselwort</label>
+          <input id="wort" placeholder="Zuerst das Schlüsselwort …" spellcheck="false" autocomplete="off"></div>
+        <div class="field"><label for="klar">Klartext</label>
+          <textarea id="klar" placeholder="Schreib hier deine Nachricht …" spellcheck="false" autocomplete="off"></textarea></div>
+        <div class="field"><label for="geheim">Geheimtext</label>
+          <textarea id="geheim" placeholder="… oder hier eine Geheimnachricht." spellcheck="false" autocomplete="off"></textarea></div>
+        <button class="small" id="clear">Felder leeren</button>
+        <p class="note">Ä, Ö, Ü und ß werden zu AE, OE, UE und SS.</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<button class="secret" id="secret" aria-expanded="false" aria-controls="texts" aria-label="Textfelder zeigen">✎</button>
+
+<script>
+const N = 26, ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const $ = id => document.getElementById(id);
+const mod = n => ((n % N) + N) % N;
+
+// ---- Quadrat aufbauen: cells[Zeile][Spalte], Zeile/Spalte 0 sind die Ränder
+const square = $("square"), cells = [];
+for (let r = 0; r <= N; r++) {
+  cells.push([]);
+  for (let c = 0; c <= N; c++) {
+    const s = document.createElement("span");
+    s.textContent = r && c ? ABC[mod(r + c - 2)] : r ? ABC[r - 1] : c ? ABC[c - 1] : "";
+    s.base = r && c ? "" : r ? "left" : c ? "top" : "";
+    square.appendChild(s); cells[r].push(s);
+  }
+}
+
+// ---- Auswahl: k = Klartext (Spalte), w = Schlüssel (Zeile); Start wie im Beispiel auf dem Arbeitsblatt (H, E)
+const sel = { k: 7, w: 4 };
+function draw() {
+  const R = sel.w + 1, C = sel.k + 1;
+  for (let r = 0; r <= N; r++) for (let c = 0; c <= N; c++) {
+    const s = cells[r][c];
+    let x = "";
+    if (r === R && c === C) x = "hit";
+    else if ((!r && c === C) || (!c && r === R)) x = "on";
+    else if (r && c && ((c === C && r < R) || (r === R && c < C))) x = "way";
+    s.className = `${s.base} ${x}`.trim();
+  }
+  $("bigK").textContent = ABC[sel.k];
+  $("bigW").textContent = ABC[sel.w];
+  $("bigG").textContent = ABC[mod(sel.k + sel.w)];
+}
+
+// Antippen oder ziehen: oben = nur Klartext, links = nur Schlüssel, im Feld = beides
+let drag = null;
+function pick(ev) {
+  const b = square.getBoundingClientRect();
+  const at = (p, start, size) => Math.min(N, Math.max(0, Math.floor((p - start) / size * 27)));
+  const c = at(ev.clientX, b.left, b.width), r = at(ev.clientY, b.top, b.height);
+  if (!drag) drag = r && c ? "both" : c ? "k" : r ? "w" : "none";
+  if ((drag === "both" || drag === "k") && c) sel.k = c - 1;
+  if ((drag === "both" || drag === "w") && r) sel.w = r - 1;
+  draw();
+}
+square.addEventListener("pointerdown", ev => { drag = null; square.setPointerCapture(ev.pointerId); pick(ev); });
+square.addEventListener("pointermove", ev => { if (drag) pick(ev); });
+for (const t of ["pointerup", "pointercancel"]) square.addEventListener(t, () => { drag = null; });
+
+document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => {
+  const which = b.dataset.step[0];
+  sel[which] = mod(sel[which] + Number(b.dataset.step.slice(1)));
+  draw();
+}));
+
+// ---- Textfelder (hinter dem ✎): Schlüsselwort läuft nur bei Buchstaben weiter, wie auf dem Arbeitsblatt
+const wort = $("wort"), klar = $("klar"), geheim = $("geheim");
+let lastSource = "klar";
+const clean = t => t.replace(/[äÄ]/g, "AE").replace(/[öÖ]/g, "OE").replace(/[üÜ]/g, "UE").replace(/[ßẞ]/g, "SS").toUpperCase();
+function vigenere(text, key, sign) {
+  let i = 0;
+  return clean(text).replace(/[A-Z]/g, ch => ABC[mod(ABC.indexOf(ch) + sign * ABC.indexOf(key[i++ % key.length]))]);
+}
+function convert() {
+  const key = clean(wort.value).replace(/[^A-Z]/g, "");
+  const [from, to, sign] = lastSource === "klar" ? [klar, geheim, 1] : [geheim, klar, -1];
+  to.value = key ? vigenere(from.value, key, sign) : "";
+}
+wort.addEventListener("input", convert);
+klar.addEventListener("input", () => { lastSource = "klar"; convert(); });
+geheim.addEventListener("input", () => { lastSource = "geheim"; convert(); });
+$("clear").addEventListener("click", () => { wort.value = klar.value = geheim.value = ""; lastSource = "klar"; wort.focus(); });
+$("secret").addEventListener("click", () => {
+  const open = $("texts").hidden;
+  $("texts").hidden = !open;
+  $("secret").setAttribute("aria-expanded", open);
+  $("secret").setAttribute("aria-label", open ? "Textfelder verstecken" : "Textfelder zeigen");
+  if (open) wort.focus();
+});
+
+draw();
+</script>
+<script src="../qr-knopf.js"></script>
+</body>
+</html>
