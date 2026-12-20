@@ -49,7 +49,12 @@ body.raum::before{filter:brightness(.32) saturate(.8)}
 .punkt:disabled{color:var(--matt);border-style:dashed;cursor:default;opacity:.7}
 .punkt[aria-current]{background:var(--licht);border-color:var(--licht);color:var(--tinte);opacity:1}
 .funde{display:flex;flex-wrap:wrap;gap:6px}
-.karte{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 4px;border-radius:10px;background:var(--nacht2);border:2px solid var(--linie);line-height:1}
+/* Streifenstück der Skytale: Leder mit Naht */
+.karte{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 4px;border-radius:6px;line-height:1;color:#fbe9c8;
+  background:linear-gradient(170deg,#9a6638,#7a4a26 55%,#5e3519);border:1px solid #3e220f;
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,0),inset 0 0 0 3px rgba(251,233,200,0),0 2px 4px rgba(0,0,0,.35);
+  outline:1.5px dashed rgba(251,233,200,.55);outline-offset:-4px}
+.karte b{text-shadow:0 1px 0 rgba(0,0,0,.45)}
 .karte b{font-size:18px;letter-spacing:.08em;font-variant-numeric:tabular-nums}
 .karte .bild{width:30px;height:30px;flex:none}.karte .bild img{border-radius:50%}
 .mond{width:30px;height:30px;display:block}
@@ -60,7 +65,8 @@ body.raum::before{filter:brightness(.32) saturate(.8)}
 .tafel{width:min(100%,700px);padding:22px 26px 26px;border-radius:20px;background:rgba(19,26,53,.92);border:2px solid var(--linie)}
 .fund{display:flex;gap:16px;align-items:center;margin-bottom:18px}
 .fund p{margin:0}
-.fund .karte{padding:8px 16px 8px 8px;border-color:var(--licht)}
+.fund .karte{flex:none;padding:8px 16px 8px 8px;outline-offset:-6px}
+@media (max-width:480px){.fund{flex-direction:column;align-items:flex-start;gap:10px}}
 .fund .karte b{font-size:34px}.fund :is(.mond,.bild){width:52px;height:52px}
 .bilanz{display:flex;gap:28px}.bilanz b{font-size:34px;color:var(--licht)}
 
@@ -117,6 +123,7 @@ body.im-raum::before{filter:blur(18px) brightness(.35)}
 .ding.leer{border:2px dashed var(--linie);background:transparent;color:var(--matt);font-weight:800;font-size:22px}
 .bild{position:relative;display:block;width:100%;height:100%}
 .bild>svg,.bild>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.bild>img~svg{z-index:1}
 .bild>img{border-radius:inherit}
 @media (max-width:480px){.ding{width:46px;height:46px}.leiste{gap:8px}.leiste :is(.gross,.leise){padding:8px 14px}}
 

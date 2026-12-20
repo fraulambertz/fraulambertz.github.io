@@ -1,6 +1,18 @@
 /* Raum 4: Cäsar. Werkzeug ist die Scheibe aus ../caesar/ (außen Klartext fest, innen Geheimtext drehbar, Zahl bei A = Schlüssel).
    Den Schlüssel verrät ein Zettel: so viele brennende Öllampen im Bild, so groß der Schlüssel. */
 (() => {
+  // Buchstaben auf der gemalten Holzscheibe (bilder/dinge/scheibe.webp): außen Klartext dunkelbraun, innen Geheimtext dunkelrot.
+  // Mitte und Fuge wie im Bild gemessen (Mitte 49.2 %, Fuge 25.5 %, Rand 35.3 %), passend zu den Ausschnitten in stil.css.
+  {
+    const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", M = 49.2;
+    const pos = (i, r) => { const w = (i * 360 / 26 - 90) * Math.PI / 180; return [(M + r * Math.cos(w)).toFixed(2), (M + r * Math.sin(w)).toFixed(2)]; };
+    const ring = (r, gr, farbe) => [...A].map((c, i) => { const [x, y] = pos(i, r);
+      return `<text x="${x}" y="${y}" font-size="${gr}" fill="${farbe}" transform="rotate(${(i * 360 / 26).toFixed(1)} ${x} ${y})">${c}</text>`; }).join("");
+    window.MuseumZeichnungen = window.MuseumZeichnungen || {};
+    window.MuseumZeichnungen["scheibe-auflage"] = `<svg viewBox="0 0 100 100" aria-hidden="true"><g font-family="Atkinson Hyperlegible Next,system-ui,sans-serif"
+      font-weight="800" text-anchor="middle" dominant-baseline="central" opacity=".82">${ring(30.6, 4.4, "#3a210f")}${ring(21.4, 3.9, "#7a1a12")}</g></svg>`;
+  }
+
   const { ABC } = Museum;
   const LOESUNG = "FOLGE DEM ADLER", SCHLUESSEL = 5;   // = Zahl der brennenden Öllampen im Raumbild (unten in orte)
   const N = 26, STEP = 360 / N;
@@ -57,7 +69,7 @@
     dinge: {
       ring: { name: "Äußerer Ring", bild: "scheibe", form: "ring", wo: "Schaut in die großen Krüge auf den Tischen." },
       innen: { name: "Innere Scheibe", bild: "scheibe", form: "innen", wo: "Auf den Steinbänken stehen kleine Krüge. Schaut hinein." },
-      scheibe: { name: "Cäsar-Scheibe" },
+      scheibe: { name: "Cäsar-Scheibe", bild: "scheibe" },
       notiz: { name: "Zettel", bild: "zettel", wo: "Schaut unter die Holztische." },
     },
     kombis: [{ mit: ["ring", "innen"], ergibt: "scheibe", text: "Ihr legt die Scheibe in den Ring. Sie passt genau und lässt sich drehen!",

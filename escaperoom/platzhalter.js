@@ -26,7 +26,7 @@ window.MuseumZeichnungen = (() => {
     let d = `M${x0} ${y}`, x = x0, auf = 1;
     while (x < x1 - 3) {
       const w = 2.2 + r() * 2.2, hh = (0.9 + r() * h) * auf;
-      if (r() < 0.18) { d += `c${(w * 1.4).toFixed(1)} ${(-hh * 1.6).toFixed(1)} ${(-w * .6).toFixed(1)} ${(-hh * 1.6).toFixed(1)} ${w.toFixed(1)} 0`; auf = 1; }
+      if (r() < 0.26) { d += `c${(w * 1.4).toFixed(1)} ${(-hh * 1.6).toFixed(1)} ${(-w * .6).toFixed(1)} ${(-hh * 1.6).toFixed(1)} ${w.toFixed(1)} 0`; auf = 1; }
       else { d += `c${(w * .3).toFixed(1)} ${(-hh).toFixed(1)} ${(w * .7).toFixed(1)} ${(-hh).toFixed(1)} ${w.toFixed(1)} 0`; auf = auf > 0 ? -1 : 1; }
       x += w;
       if (r() < 0.12 && x < x1 - 10) { x += 2.5 + r() * 2; d += `M${x.toFixed(1)} ${y}`; auf = 1; }
@@ -102,20 +102,21 @@ window.MuseumZeichnungen = (() => {
 
   /* ---------- Kabinett ---------- */
   const PAPIER = [[0, "#fffaea"], [.6, "#f3e7c9"], [1, "#dccaa0"]];
+  // einmal gefalteter Zettel (Falz links), die obere Hälfte liegt etwas schief, eine Ecke hebt sich
   z.zettel = bild("zt",
-    lin("zt-papier", PAPIER) +
-    lin("zt-unten", [[0, "#e9dcbc"], [1, "#c9b48a"]]) +
-    lin("zt-falz", [[0, "#b8a27a", .55], [.25, "#b8a27a", 0]], 0, 0, 1, 0) +
-    lin("zt-kante", [[0, "#3a2a18", .45], [1, "#3a2a18", 0]], 0, 0, 1, 0),
-    `${schatten("zt", 52, 82, 38, 9)}
-    <g transform="rotate(-8 50 50)">
-      <path d="M27 22L76 22.5L77.5 78.5L29 78Z" fill="#05081a" opacity=".35" transform="translate(2 3)"/>
-      <path d="M27 22L76 22.5L77.5 78.5L29 78Z" fill="url(#zt-unten)" stroke="${K}" stroke-width="1.4" stroke-linejoin="round"/>
-      <path d="M68 19.5L76 22.5L77.5 78.5L70.5 74Z" fill="url(#zt-kante)"/>
-      <path d="M27 22L68 19L70.5 74L29 78Z" fill="url(#zt-papier)" stroke="${K}" stroke-width="1.4" stroke-linejoin="round"/>
-      <path d="M27 22L68 19L70.5 74L29 78Z" fill="url(#zt-falz)"/>
-      <path d="M27.3 22.5Q26.2 50 29.2 77.5" fill="none" stroke="#9c8660" stroke-width="1" opacity=".7"/>
-      <path d="M31 25L63 22.6" stroke="#fff" stroke-width="1.2" opacity=".8" stroke-linecap="round"/>
+    lin("zt-oben", [[0, "#fffcf0"], [.6, "#f3e8cb"], [1, "#ddcba2"]]) +
+    lin("zt-unten", [[0, "#e6d7b2"], [1, "#c4ad80"]]) +
+    lin("zt-ecke", [[0, "#cdb88e"], [1, "#f6ecd2"]], 0, 0, 1, 1),
+    `${schatten("zt", 52, 85, 42, 9)}
+    <g transform="translate(50 51) scale(1.12) translate(-50 -50) rotate(-8 50 50)">
+      <path d="M26 21L76 23L78 79L28 79Z" fill="#05081a" opacity=".35" transform="translate(2 3)"/>
+      <path d="M26 21L76 23L78 79L28 79Z" fill="url(#zt-unten)" stroke="${K}" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M26 21L71 19L73.5 63Q67 66 61 78.5L28 79Z" fill="#3a2a18" opacity=".3" transform="translate(1.5 1.5)"/>
+      <path d="M26 21L71 19L73.5 63Q67 66 61 78.5L28 79Z" fill="url(#zt-oben)" stroke="${K}" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M73.5 63Q67 66 61 78.5Q63 68 73.5 63Z" fill="url(#zt-ecke)" stroke="${K}" stroke-width="1" stroke-linejoin="round"/>
+      <path d="M26 21Q24.6 50 28 79" fill="none" stroke="${K}" stroke-width="1.6"/>
+      <path d="M27.6 23Q26.6 50 29.4 77" fill="none" stroke="#b9a378" stroke-width="1.6" opacity=".7"/>
+      <path d="M30 23.6L67 21.6" stroke="#fff" stroke-width="1.2" opacity=".85" stroke-linecap="round"/>
     </g>`);
 
   z.brief = bild("br",
@@ -132,7 +133,7 @@ window.MuseumZeichnungen = (() => {
       <path d="M50 18.8V81.2" stroke="#b39d72" stroke-width=".9" opacity=".8"/>
       <path d="M21 21H78" stroke="#fff" stroke-width="1.1" opacity=".7" stroke-linecap="round"/>
       <path d="${(() => { const r = zufall(7); return [29, 38, 47, 56, 65, 74].map((y, i) => kritzel(r, i === 0 ? 31 : 25, i === 5 ? 58 : 75, y)).join(""); })()}"
-        fill="none" stroke="#7a4a1e" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity=".88"/>
+        fill="none" stroke="#7a4a1e" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" opacity=".88"/>
     </g>`);
 
   z.quadrat = bild("qd",
@@ -192,7 +193,7 @@ window.MuseumZeichnungen = (() => {
   /* ---------- Mondplaketten (rund, ohne Hintergrund), Licht von rechts ---------- */
   const ANTEIL = [0, .15, .32, .5, .68, .86, 1];   // beleuchteter Anteil der Mondfläche
   for (let p = 1; p <= 6; p++) {
-    const n = `md${p}`, r = 32, f = ANTEIL[p];
+    const n = `md${p}`, r = 34, f = ANTEIL[p];
     const b = Math.abs(1 - 2 * f) * r;              // Halbachse der Schattengrenze (Ellipse)
     const licht = f >= 1 ? `<circle cx="50" cy="50" r="${r}" fill="url(#${n}-licht)"/>`
       : `<path d="M50 ${50 - r}A${r} ${r} 0 0 1 50 ${50 + r}A${b.toFixed(2)} ${r} 0 0 ${f < .5 ? 0 : 1} 50 ${50 - r}Z" fill="url(#${n}-licht)"/>`;
@@ -200,7 +201,7 @@ window.MuseumZeichnungen = (() => {
       `<circle cx="50" cy="50" r="47.5" fill="url(#${n}-grund)"/>
       <circle cx="50" cy="50" r="46.2" fill="none" stroke="url(#${n}-silber)" stroke-width="3"/>
       <circle cx="50" cy="50" r="43.2" fill="none" stroke="#c9d2e6" stroke-width=".6" opacity=".4"/>
-      ${stern(24.5, 22.5, 3.4)}${stern(77, 19.5, 2.2)}${stern(18.5, 69, 2)}${stern(82.5, 74, 2.6)}${stern(15.5, 45, 1.3)}${stern(50, 11, 1.2)}
+      ${stern(23, 21, 3)}${stern(77, 19.5, 2.2)}${stern(16.5, 70, 2)}${stern(82.5, 74, 2.4)}${stern(11, 46, 1.3)}${stern(50, 10.5, 1.2)}
       <circle cx="50" cy="50" r="${r}" fill="url(#${n}-dunkel)"/>
       ${licht}
       <g fill="#7a6a3a" opacity=".13"><circle cx="62" cy="40" r="4.5"/><circle cx="56" cy="62" r="3.2"/><circle cx="71" cy="57" r="2.4"/><circle cx="40" cy="45" r="3.6"/><circle cx="44" cy="66" r="2.2"/></g>
@@ -228,9 +229,9 @@ window.MuseumZeichnungen = (() => {
       <path d="${d}" fill="url(#bl-papier)"/>
       <path d="${d}" fill="url(#bl-oben)"/>
       <path d="${d}" fill="none" stroke="#b98b4a" stroke-width="3" opacity=".45" stroke-linejoin="round"/>
-      <path d="${d}" fill="none" stroke="${K}" stroke-width="1.3" stroke-linejoin="round"/>
-      <path d="M22 16.5Q25 20 23 23Q21.6 19.5 22 16.5ZM78 16.5Q75 20 77 23Q78.4 19.5 78 16.5ZM22.5 85.5Q25.5 82 23.5 79Q22 82.5 22.5 85.5ZM77.5 85.5Q74.5 82 76.5 79Q78 82.5 77.5 85.5Z" fill="#d9b87a" stroke="${K}" stroke-width=".8" stroke-linejoin="round"/>
-      <path d="M34 30Q50 27 66 30M30 58Q50 55 70 58" stroke="#e2c995" stroke-width="5" opacity=".35" fill="none" stroke-linecap="round"/>`);
+      <path d="${d}" fill="none" stroke="#5a3a1a" stroke-width="1.1" stroke-linejoin="round"/>
+      <path d="M22 16.5Q25 20 23 23Q21.6 19.5 22 16.5ZM78 16.5Q75 20 77 23Q78.4 19.5 78 16.5ZM22.5 85.5Q25.5 82 23.5 79Q22 82.5 22.5 85.5ZM77.5 85.5Q74.5 82 76.5 79Q78 82.5 77.5 85.5Z" fill="#d9b87a" stroke="#5a3a1a" stroke-width=".7" stroke-linejoin="round"/>
+      <path d="M30 36Q40 31 50 35T70 33M28 66Q42 62 50 66T72 64" stroke="#d6b77c" stroke-width=".7" opacity=".6" fill="none" stroke-linecap="round"/>`);
   })();
 
   z.batterie = bild("bt",
@@ -274,9 +275,10 @@ window.MuseumZeichnungen = (() => {
     <circle cx="17.9" cy="-.6" r=".8" fill="#fff6cf"/>`);
   z.handbuch = buch("hb", "#6d9be0", "#3f6fbd", "#22427e",
     `<rect x="-17" y="-24" width="38" height="48" rx="2" fill="#fff" opacity=".06"/>
-    ${[-21, -12.5, -4, 4.5, 13, 21.5].map(y => `<path d="M-21 ${y - 3}C-31 ${y - 3} -31 ${y + 3} -21 ${y + 3}" fill="none" stroke="${K}" stroke-width="3.6" stroke-linecap="round"/>
-      <path d="M-21 ${y - 3}C-31 ${y - 3} -31 ${y + 3} -21 ${y + 3}" fill="none" stroke="#d7dde8" stroke-width="1.8" stroke-linecap="round"/>
-      <circle cx="-20" cy="${y}" r="1.1" fill="#16264a"/>`).join("")}`);
+    ${[-21, -12.5, -4, 4.5, 13, 21.5].map(y => `<circle cx="-20" cy="${y}" r="1.4" fill="#16264a"/>
+      <path d="M-20 ${y}C-22 ${y - 4.5} -31 ${y - 4.5} -31.5 ${y + 1}C-31.8 ${y + 4} -29 ${y + 5} -26.5 ${y + 4.6}" fill="none" stroke="${K}" stroke-width="3.8" stroke-linecap="round"/>
+      <path d="M-20 ${y}C-22 ${y - 4.5} -31 ${y - 4.5} -31.5 ${y + 1}C-31.8 ${y + 4} -29 ${y + 5} -26.5 ${y + 4.6}" fill="none" stroke="#d7dde8" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M-22.5 ${y - 2.6}C-25 ${y - 3.6} -28 ${y - 3.6} -29.5 ${y - 2}" fill="none" stroke="#fff" stroke-width=".7" stroke-linecap="round"/>`).join("")}`);
 
   // Holzscheibe um (50,50): Ring bis Radius 37, Innenscheibe bis 25, dunkle Fuge 24–28 (dort schneidet das Spiel)
   z.scheibe = bild("sc",
@@ -292,7 +294,7 @@ window.MuseumZeichnungen = (() => {
       <path d="M77 20L71 28M24 80L30 72M15 38L24 41" stroke-width="1.1"/>
     </g>
     <circle cx="50" cy="50" r="35.6" fill="none" stroke="#f4c890" stroke-width="1" opacity=".5" stroke-dasharray="60 200" transform="rotate(170 50 50)"/>
-    <circle cx="50" cy="50" r="26" fill="#3b2210" stroke="#2a1608" stroke-width="2.2"/>
+    <circle cx="50" cy="50" r="26.6" fill="#4a2a12" stroke="#2a1608" stroke-width="1.2"/>
     <circle cx="50" cy="50" r="25" fill="url(#sc-holz2)"/>
     <g clip-path="url(#sc-innen-clip)" fill="none" stroke="#7e4720" stroke-width=".8" opacity=".55">
       <path d="M22 36C36 32 52 40 78 33M22 50C38 46 56 54 78 47M24 64C40 60 58 67 78 62M40 44C44 42 48 43 50 45"/>

@@ -15,6 +15,7 @@
  *                 Bild in der Tasche: bilder/dinge/<id>.webp (fehlt es, wird eine Ersatzzeichnung gezeigt)
  *                 Gegenstände, die erst durch eine Kombination entstehen, brauchen kein wo.
  *                 Teile eines Gegenstands: bild: "blatt", form: "links" | "rechts" | "ring" | "innen" (zeigt einen Ausschnitt).
+ *                 window.MuseumZeichnungen[name] = SVG-Platzhalter unter dem Bild, [name + "-auflage"] = SVG über dem Bild.
  *   kombis      (optional) Gegenstände kombinieren: [{mit: ["a", "b"] oder mit: ["a"], ort: "stellen-id",
  *                 ergibt: "c", text, wo, behalten}]. Antippen in der Tasche → „Benutzen“ → zweiten Gegenstand oder Stelle antippen.
  *                 ergibt fehlt = nur ein Ereignis (gespeichert, abfragbar mit hat("kombi:<ort>")). text = was passiert.
@@ -64,13 +65,14 @@ const Museum = (() => {
   // Gezeichnete Platzhalter (platzhalter.js): Museum.zeichnungen[name] = SVG; liegen unter den Gemini-Bildern
   const zeichnung = name => (window.MuseumZeichnungen || {})[name];
   // Bild aus bilder/…; fehlt es, bleibt die Ersatzzeichnung darunter sichtbar
-  const bild = (pfad, ersatz) => `<span class="bild">${ersatz}<img src="bilder/${pfad}.webp" alt="" onerror="this.remove()"></span>`;
+  // auflage = SVG, das über dem Bild liegt (z. B. Buchstaben auf der Cäsar-Scheibe)
+  const bild = (pfad, ersatz, auflage = "") => `<span class="bild">${ersatz}<img src="bilder/${pfad}.webp" alt="" onerror="this.remove()">${auflage}</span>`;
   const karte = f => `<span class="karte" role="img" aria-label="Streifenstück mit ${MONDNAMEN[f.platz]}: ${[...f.zeichen].join(" ")}">${bild("mond-" + f.platz, zeichnung("mond-" + f.platz) || mond(f.platz))}<b>${f.zeichen}</b></span>`;
   const PAPIER = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 4H25L32 11V36H9Z" fill="#fbf6e9" stroke="#c9b98f" stroke-width="2"/><path d="M14 16H27M14 22H27M14 28H23" stroke="#c9b98f" stroke-width="2"/></svg>`;
   // Bild eines Gegenstands; dinge[id].bild = anderes Bild nutzen, form = "links" | "rechts" | "ring" | "innen" (Ausschnitt davon)
   const ding = (raum, id) => { const d = raum.dinge?.[id] || {};
     const name = d.bild || id;
-    return `<span class="ausschnitt ${d.form || ""}">${bild("dinge/" + name, zeichnung(name) || PAPIER)}</span>`; };
+    return `<span class="ausschnitt ${d.form || ""}">${bild("dinge/" + name, zeichnung(name) || PAPIER, zeichnung(name + "-auflage") || "")}</span>`; };
   const fehlt = name => el(`<div class="fehlt"><b>?</b><span>${name ? name + ": " : ""}noch nicht gefunden. Sucht weiter im Raum.</span></div>`);
 
   /* Buchstabenkästchen. woerter: Array mit Wortlängen, zeichen: HTML über jedem Kästchen (optional).
@@ -359,7 +361,7 @@ const Museum = (() => {
   }
 
   return {
-    ABC, el, sauber, mond, karte, fundstuecke, kaestchen, merken, fehlt, raeume,
+    ABC, el, sauber, mond, karte, fundstuecke, kaestchen, merken, fehlt, raeume, dingBild: ding,
     raum: r => raeume.push(r),
     start() { window.addEventListener("hashchange", springen); if (!springen()) titel(); },
   };
