@@ -1,13 +1,12 @@
-/* Raum 4: Tempel (verrät den Schlüssel) neben der Cäsar-Scheibe */
+/* Raum 4: Zettel (verrät den Schlüssel) neben der Cäsar-Scheibe */
 .romsaal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(16px,3vw,40px);align-items:center}
-.romsaal-tempel{display:grid;gap:14px;justify-items:center}
-.romsaal .tempel{width:min(100%,380px);height:auto;display:block}
-.romsaal .tempel .innen{fill:#4b4468}
-.romsaal .tempel :is(.stein,.saeule){fill:#f0e2bd;stroke:#8a7442;stroke-width:2;stroke-linejoin:round}
-.romsaal .tempel .saeule{fill:#fffaf0}
-.romsaal .tempel .giebel{fill:#dcc88f}
-.romsaal .tempel .kranz{fill:none;stroke:#8a7442;stroke-width:4;stroke-linecap:round;stroke-dasharray:5 4}
-.romsaal-tempel p{margin:0;max-width:20em;text-align:center;font-weight:700;padding:10px 16px;border-radius:6px;background:#f0e2bd;border:2px solid #8a7442}
+/* Zettel von Cäsar mit dem Hinweis auf den Schlüssel */
+.romsaal-notiz{justify-self:center;max-width:20em;padding:20px 24px 14px;background:#fffdf5;color:#3a2a14;border:1px solid var(--papierrand);border-radius:4px;
+  box-shadow:0 4px 12px rgba(0,0,0,.18);transform:rotate(-2deg);font-size:21px;line-height:1.4;font-weight:700}
+.romsaal-notiz p{margin:0}
+.romsaal-notiz .gez{text-align:right;font-size:26px;font-style:italic;margin-top:6px}
+.romsaal .fehlt{color:var(--tinte);border-color:var(--papierrand)}
+.romsaal .fehlt b{color:var(--tinte);border-color:var(--papierrand)}
 
 .romsaal-scheibe{display:grid;justify-items:center;gap:14px}
 .romsaal .scheibe{width:min(100%,410px);height:auto;display:block;border-radius:50%;cursor:grab;user-select:none;-webkit-user-select:none}
@@ -32,7 +31,6 @@
 .romsaal-knoepfe button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--plainink)}
 @media (max-width:640px){
   .romsaal{grid-template-columns:minmax(0,1fr)}
-  .romsaal .tempel{width:min(100%,250px)}
 }
 
 /* Geheimbuchstabe über dem Antwortkästchen */

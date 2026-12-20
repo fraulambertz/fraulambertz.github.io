@@ -1,37 +1,54 @@
-/* Raum 7: Ausgang. Die 6 Plätze an der Tür stehen direkt über den 6 Lösungskästchen */
-.ausgang .werkzeug{display:grid;gap:18px;justify-items:center}
-.ausgang-reim{margin:0;padding:14px 8px;font-size:clamp(16px,4.7vw,20px);font-style:italic;justify-self:stretch;text-align:center}
-.ausgang-quadrat{border-collapse:separate;border-spacing:3px;padding:10px 14px 12px;text-align:center;font-weight:700;font-size:23px;line-height:1}
-.ausgang-quadrat caption{caption-side:bottom;padding-top:10px;font-size:18px;font-weight:400;color:var(--hell)}
-.ausgang-quadrat :is(th,td){width:44px;height:40px;padding:0;border-radius:6px}
-.ausgang-quadrat th{background:var(--codepale);color:var(--codeink);font-weight:800}
-.ausgang-quadrat tr:not(:first-child) td{background:var(--plain);color:var(--plainink)}
+/* Raum 7: Ausgang mit der Skytale. Lederstreifen = Geheimtext (rot), Zettel mit dem Schlüssel (gelbe Sterne) */
+.ausgang .werkzeug{display:grid;gap:16px;justify-items:center}
+.ausgang-rechts{display:grid;gap:16px;justify-items:center;width:100%}
+.ausgang-rechts>.fehlt{justify-self:stretch}
+.ausgang-reim{margin:0;padding:12px 8px;font-size:clamp(16px,4.7vw,20px);font-style:italic;justify-self:stretch;text-align:center}
 
-.ausgang-karten{display:flex;gap:5px;justify-content:center;width:100%}
-.ausgang-ort{width:50px;height:74px;padding:0;display:grid;place-items:center;border:2px dashed var(--linie);border-radius:12px;background:rgba(19,26,53,.6);touch-action:none}
+/* Plätze im Streifen und auf dem Tisch: am Handy 3 pro Reihe */
+.ausgang-streifen,.ausgang-karten{display:grid;grid-template-columns:repeat(3,minmax(0,104px));gap:6px;justify-content:center;width:100%}
+.ausgang-streifen{padding:8px;border-radius:12px;background:var(--codepale);border:2px solid var(--codesep);width:auto}
+.ausgang-ort{height:70px;padding:0;display:grid;place-items:stretch;border:2px dashed var(--linie);border-radius:10px;background:rgba(19,26,53,.6);touch-action:none;color:var(--hell)}
+.ausgang-streifen .ausgang-ort{border-color:var(--codesep);background:rgba(255,255,255,.55)}
 .ausgang-ort.frei{border-color:var(--licht)}
-.ausgang-ort .karte{flex-direction:column;justify-content:center;gap:5px;width:100%;height:100%;padding:0;border:0;border-radius:10px;cursor:grab}
+.ausgang-streifen .ausgang-ort.frei{border-color:var(--code)}
 .ausgang-ort:has(.karte){border-style:solid}
-.ausgang-ort .mond{width:36px;height:36px}
-.ausgang-ort .karte b{font-size:20px}
-.ausgang-ort.gewaehlt{border-color:var(--licht);box-shadow:0 0 0 3px var(--licht);transform:translateY(-5px)}
+.ausgang-ort .karte{flex-direction:column;justify-content:center;gap:4px;padding:0 2px;border:0;border-radius:8px;cursor:grab}
+.ausgang-streifen .ausgang-ort .karte{background:var(--code);color:#fff}
+.ausgang-ort .karte b{font-size:19px;letter-spacing:.04em}
+.ausgang-ort :is(.mond,.bild){width:24px;height:24px}
+.ausgang-ort.gewaehlt{border-color:var(--licht);box-shadow:0 0 0 3px var(--licht);transform:translateY(-4px)}
 .ausgang-ort.zieht{position:relative;z-index:5}
-.ausgang .antwort{justify-items:center;padding:16px 10px 6px;border:2px solid var(--linie);border-radius:18px 18px 6px 6px;background:var(--nacht2)}
-.ausgang .antwort .wort{gap:5px;flex-wrap:nowrap}
-.ausgang .antwort .feld{width:46px}
-@media (max-width:350px){.ausgang-ort,.ausgang .antwort .feld{width:44px}.ausgang-karten,.ausgang .antwort .wort{gap:2px}}
 
-@media (min-width:860px){
-  .ausgang{display:grid;grid-template-columns:minmax(0,520px) auto;gap:18px 48px;justify-content:center;align-items:start;grid-template-rows:repeat(5,auto) 1fr}
+/* Zettel des Nachtwächters */
+.ausgang-zettel{padding:10px 16px;transform:rotate(-1.5deg);font-size:clamp(16px,4.6vw,20px);font-weight:700;text-align:center}
+.ausgang-zettel p{margin:4px 0;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.ausgang-stern{width:1.5em;height:1.5em;flex:none}
+.ausgang-zettel span{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.ausgang-stern path{fill:var(--wordmax);stroke:var(--wordink);stroke-width:1.2;stroke-linejoin:round}
+
+/* Stab: so dick wie n Buchstaben; jede Runde des Streifens ist ein schräges Lederband */
+.ausgang-werk{display:grid;gap:12px;justify-items:center;width:100%}
+.ausgang-dicke{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.ausgang-dicke span{width:100%;text-align:center;font-weight:700}
+.ausgang-dicke button{width:48px;min-height:48px;padding:0;font-size:20px}
+.ausgang-dicke button[aria-pressed=true]{background:var(--licht);border-color:var(--licht);color:var(--tinte)}
+.ausgang-stab{--z:min(38px,calc((100vw - 62px)/var(--s) - 2px));position:relative;display:grid;grid-template-columns:repeat(var(--s),var(--z));
+  padding:6px 12px}
+.ausgang-holz{position:absolute;inset:10px 0;border-radius:12px/50%;
+  background:linear-gradient(#5a3415,#a8692f 25%,#d39a5c 45%,#a8692f 70%,#4d2a10)}
+.ausgang-runde{position:relative;display:grid;grid-auto-rows:var(--z);place-items:center;margin:0 1px;border-radius:3px;
+  background:var(--codepale);border:1px solid var(--codesep);transform:skewY(-9deg);box-shadow:1px 2px 3px rgba(40,10,5,.35)}
+.ausgang-runde span{transform:skewY(9deg);font-weight:800;font-size:calc(var(--z)*.6);color:var(--codeink)}
+
+@media (min-width:600px){
+  .ausgang-streifen,.ausgang-karten{grid-template-columns:repeat(6,minmax(0,84px));gap:4px}
+  .ausgang-streifen{gap:2px}
+}
+@media (min-width:1000px){
+  .ausgang{display:grid;grid-template-columns:minmax(0,620px) auto;gap:16px 40px;justify-content:center;align-items:start}
   .ausgang>:is(h1,.auftrag){grid-column:1/3;margin:0}
   .ausgang .werkzeug{display:contents}
-  .ausgang-reim,.ausgang-karten,.ausgang .antwort,.ausgang .tipps{grid-column:1;margin:0}
-  .ausgang-quadrat{grid-column:2;grid-row:3/7}
-  .ausgang-quadrat :is(th,td){width:54px;height:52px}
-  .ausgang-quadrat{font-size:27px}
-  .ausgang-karten,.ausgang .antwort .wort{gap:10px}
-  .ausgang-ort,.ausgang .antwort .feld{width:62px}
-  .ausgang-ort{height:84px}
-  .ausgang-ort .mond{width:42px;height:42px}
-  .ausgang-ort .karte b{font-size:23px}
+  .ausgang-reim,.ausgang-streifen,.ausgang-karten,.ausgang .antwort{grid-column:1;margin:0}
+  .ausgang-rechts{grid-column:2;grid-row:3/7;width:auto;min-width:340px}
 }
+.ausgang :is(.feld,.ausgang-ort,button){scroll-margin-bottom:110px}

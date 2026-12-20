@@ -1,28 +1,11 @@
 /* Raum 4: Cäsar. Werkzeug ist die Scheibe aus ../caesar/ (außen Klartext fest, innen Geheimtext drehbar, Zahl bei A = Schlüssel).
-   Den Schlüssel verrät der Tempel: so viele Säulen, so groß der Schlüssel. */
+   Den Schlüssel verrät ein Zettel: so viele brennende Öllampen im Bild, so groß der Schlüssel. */
 (() => {
   const { ABC } = Museum;
-  const LOESUNG = "FOLGE DEM ADLER", SCHLUESSEL = 7;
+  const LOESUNG = "FOLGE DEM ADLER", SCHLUESSEL = 5;   // = Zahl der brennenden Öllampen im Raumbild (unten in orte)
   const N = 26, STEP = 360 / N;
   const mod = n => ((n % N) + N) % N;
   const geheim = [...LOESUNG.replace(/ /g, "")].map(c => ABC[mod(ABC.indexOf(c) + SCHLUESSEL)]);
-
-  // ---- Tempel mit SCHLUESSEL Säulen, hell vor dunklem Innenraum, damit man sie gut zählen kann
-  function tempel() {
-    const abstand = 42, breite = 22, links = 34, w = 2 * links + (SCHLUESSEL - 1) * abstand, m = w / 2;
-    let s = "";
-    for (let i = 0; i < SCHLUESSEL; i++) {
-      const x = links + i * abstand;
-      s += `<g class="saeule"><path d="M${x - breite / 2 + 2} 104H${x + breite / 2 - 2}L${x + breite / 2} 200H${x - breite / 2}Z"/>
-        <rect x="${x - 15}" y="96" width="30" height="9" rx="2"/><rect x="${x - 15}" y="198" width="30" height="9" rx="2"/></g>`;
-    }
-    return `<svg class="tempel" viewBox="0 0 ${w} 240" role="img" aria-label="Römischer Tempel mit ${SCHLUESSEL} Säulen">
-      <rect class="innen" x="16" y="90" width="${w - 32}" height="118"/>
-      <path class="stein" d="M${m} 8L${w - 6} 72H6Z"/><path class="giebel" d="M${m} 24L${w - 54} 64H54Z"/>
-      <path class="kranz" d="M${m - 10} 36Q${m - 20} 52 ${m} 59Q${m + 20} 52 ${m + 10} 36"/>
-      <rect class="stein" x="10" y="72" width="${w - 20}" height="24"/>${s}
-      <rect class="stein" x="12" y="207" width="${w - 24}" height="14"/><rect class="stein" x="3" y="221" width="${w - 6}" height="15"/></svg>`;
-  }
 
   // ---- Scheibe, Maße wie in ../caesar/
   const f = n => n.toFixed(2);
@@ -52,23 +35,51 @@
   Museum.raum({
     id: "romsaal",
     name: "Rom-Saal",
-    geschichte: "Hier ist alles über das alte Rom. Auch Julius Cäsar hat geheime Botschaften geschrieben. Eine davon steht an der Tür.",
-    auftrag: "Was steht in Cäsars Botschaft?",
+    geschichte: "Öllampen werfen warmes Licht in den Saal. Auf der Tür steht eine Botschaft in Cäsars Geheimschrift. Cäsar hat sein Werkzeug im Saal versteckt, sogar in Teilen.",
+    orte: [
+      { x: 44.6, y: 42, b: 10.6, h: 31.5, name: "Tür", tuer: true },
+      { x: 34, y: 5.5, b: 32, h: 30, name: "Adler", text: "Ein goldener Adler breitet seine Flügel aus. Er hält nichts in den Krallen." },
+      { x: 1.8, y: 56, b: 5.4, h: 18, name: "Großer Krug", text: "Der Krug ist leer. Auf der anderen Seite des Saals steht sein Zwilling." },
+      { x: 92.2, y: 56, b: 6, h: 18, name: "Großer Krug", nimmt: "ring", text: "Im Krug klappert etwas. Ihr holt einen Ring mit Buchstaben heraus. In der Mitte ist ein Loch." },
+      { x: 0, y: 74, b: 14.5, h: 21, name: "Tisch", nimmt: "notiz", text: "Unter der Tischplatte klemmt ein Zettel. Unten steht nur ein C." },
+      { x: 85.5, y: 74, b: 14.5, h: 21, name: "Tisch", text: "Unter diesem Tisch hängt nur eine Spinnwebe. Und unter dem anderen?" },
+      { x: 16.2, y: 53, b: 23.5, h: 26, name: "Steinbank", nimmt: "innen", text: "In dem kleinen Krug liegt eine runde Scheibe mit Buchstaben und Zahlen." },
+      { x: 60, y: 53, b: 23.7, h: 26, name: "Steinbank", text: "Schalen und Krüge. In keinem ist etwas drin." },
+      { x: 22, y: 80, b: 56, h: 18, name: "Mosaik", text: "Ein Boden aus tausend kleinen Steinchen. Das Muster läuft rund um den Saal." },
+      // Lampen zuletzt, damit sie über Bank und Tisch liegen. Genau SCHLUESSEL brennen, die Schale ist eine falsche Fährte.
+      { x: 7.2, y: 63.5, b: 5.4, h: 9, name: "Öllampe", text: "Eine kleine Öllampe. Ihre Flamme flackert." },
+      { x: 17.4, y: 61.5, b: 5.6, h: 8, name: "Öllampe", text: "Eine Öllampe aus Ton. Sie brennt ruhig." },
+      { x: 32.6, y: 60.6, b: 5, h: 8, name: "Öllampe", text: "Eine Öllampe. Die Flamme ist klein, aber hell." },
+      { x: 61.8, y: 61.2, b: 4.6, h: 7.4, name: "Schale", text: "Eine leere Schale. Hier brennt nichts." },
+      { x: 77, y: 61.5, b: 5.4, h: 8, name: "Öllampe", text: "Eine Öllampe mit Deckel. Ihre Flamme flackert." },
+      { x: 87.2, y: 63.5, b: 5, h: 9, name: "Öllampe", text: "Eine kleine Öllampe. Sie macht warmes Licht." },
+    ],
+    dinge: {
+      ring: { name: "Äußerer Ring", bild: "scheibe", form: "ring", wo: "Schaut in die großen Krüge auf den Tischen." },
+      innen: { name: "Innere Scheibe", bild: "scheibe", form: "innen", wo: "Auf den Steinbänken stehen kleine Krüge. Schaut hinein." },
+      scheibe: { name: "Cäsar-Scheibe" },
+      notiz: { name: "Zettel", bild: "zettel", wo: "Schaut unter die Holztische." },
+    },
+    kombis: [{ mit: ["ring", "innen"], ergibt: "scheibe", text: "Ihr legt die Scheibe in den Ring. Sie passt genau und lässt sich drehen!",
+      wo: "Der Ring und die Scheibe gehören zusammen. Tippt in der Tasche den Ring an, dann „Benutzen“, dann die Scheibe." }],
+    auftrag: "Was steht in Cäsars Botschaft auf der Tür?",
     loesung: LOESUNG,
     zeichen: geheim.map(c => `<span class="romsaal-geheim">${c}</span>`),
     tipps: [
-      "Der Schlüssel ist eine Zahl. Der Tempel verrät sie euch.",
-      `Der Tempel hat ${SCHLUESSEL} Säulen. Dreht den roten Ring, bis die ${SCHLUESSEL} bei A steht. Sucht dann innen das rote ${geheim[0]}. Außen daneben steht der erste Buchstabe.`,
+      "Lest den Zettel. Zählt dann im Saal die Öllampen, die brennen. Die Lupe zeigt, was man antippen kann.",
+      `Es sind ${SCHLUESSEL} brennende Lampen. Dreht die Scheibe, bis die ${SCHLUESSEL} bei A steht. Sucht dann innen das ${geheim[0]}. Außen daneben steht der erste Buchstabe.`,
       `Aus ${geheim[0]} wird F, aus ${geheim[1]} wird O. Die ersten beiden Wörter heißen FOLGE DEM. Das letzte Wort ist ein großer Vogel.`,
     ],
-    geschafft: "An der Wand hängt ein goldener Adler. Er zeigt auf eine Tür. Dahinter liegt die Bibliothek.",
-    fund: { platz: 3, zahl: 42 },
-    aufbau(el) {
+    geschafft: "Die Tür unter dem Adler geht auf. Dahinter liegt die Bibliothek.",
+    fund: { platz: 3, zeichen: "MLWO" },
+    aufbau(el, hat) {
       el.innerHTML = `<div class="blatt romsaal">
-        <div class="romsaal-tempel">${tempel()}<p>Cäsars Schlüssel ist so groß wie die Zahl der Säulen an diesem Tempel.</p></div>
-        <div class="romsaal-scheibe">${scheibe()}
-          <div class="romsaal-knoepfe"><button type="button" aria-label="Schlüssel um 1 kleiner">−</button><button type="button" aria-label="Schlüssel um 1 größer">+</button></div></div>
+        ${hat("notiz") ? `<div class="romsaal-notiz"><p>Mein Schlüssel ist so groß wie die Zahl der brennenden Öllampen in diesem Saal.</p><p class="gez">C.</p></div>` : `<div class="romsaal-fehlt" data-name="Zettel"></div>`}
+        ${hat("scheibe") ? `<div class="romsaal-scheibe">${scheibe()}
+          <div class="romsaal-knoepfe"><button type="button" aria-label="Schlüssel um 1 kleiner">−</button><button type="button" aria-label="Schlüssel um 1 größer">+</button></div></div>` : `<div class="romsaal-fehlt" data-name="Cäsar-Scheibe"></div>`}
       </div>`;
+      el.querySelectorAll(".romsaal-fehlt").forEach(x => x.replaceWith(Museum.fehlt(x.dataset.name)));
+      if (!hat("scheibe")) return;
       const q = s => el.querySelector(s);
       const svg = q(".scheibe"), dreh = q(".dreh"), geheimEls = [...el.querySelectorAll(".t-geheim")], zahlEls = [...el.querySelectorAll(".t-zahl")];
       const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;

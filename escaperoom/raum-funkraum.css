@@ -61,3 +61,7 @@
   .funk-tabelle svg{width:calc(var(--b)*4.6px)}
   .funk-merk{width:40px}
 }
+/* ohne Batterie: Gerät dunkel, Knöpfe gesperrt */
+.funk-strom{margin:0;text-align:center;font-weight:700;color:var(--licht)}
+.funk-geraet.ohne-strom button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.funk-geraet.ohne-strom .funk-bild{opacity:.6}

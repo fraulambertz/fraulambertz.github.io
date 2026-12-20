@@ -8,7 +8,7 @@
   --word:#fff0b8;--wordink:#6b4a00;--wordsep:#e6c65a;--wordmax:#e0a800;
   --code:#d63a30;--codepale:#ffe3e0;--codeink:#8f1d17;--codesep:#f3b3ac}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-padding-bottom:150px}
 body{margin:0;min-height:100vh;min-height:100dvh;color:var(--hell);background:var(--nacht);
   font:19px/1.5 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif}
 button,input{font:inherit;color:inherit}
@@ -48,11 +48,12 @@ body.raum::before{filter:brightness(.32) saturate(.8)}
 .punkt{width:40px;height:40px;padding:0;border-radius:50%;border:2px solid var(--linie);background:transparent;font-weight:800;font-size:17px;color:var(--hell)}
 .punkt:disabled{color:var(--matt);border-style:dashed;cursor:default;opacity:.7}
 .punkt[aria-current]{background:var(--licht);border-color:var(--licht);color:var(--tinte);opacity:1}
-.funde{display:flex;gap:6px}
+.funde{display:flex;flex-wrap:wrap;gap:6px}
 .karte{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 4px;border-radius:10px;background:var(--nacht2);border:2px solid var(--linie);line-height:1}
-.karte b{font-size:18px;font-variant-numeric:tabular-nums}
+.karte b{font-size:18px;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.karte .bild{width:30px;height:30px;flex:none}.karte .bild img{border-radius:50%}
 .mond{width:30px;height:30px;display:block}
-@media (max-width:480px){.karte{gap:3px;padding:2px 5px 2px 2px}.karte b{font-size:16px}.mond{width:22px;height:22px}.funde{gap:4px}.punkt{width:38px;height:38px}}
+@media (max-width:480px){.karte{gap:2px;padding:2px 4px 2px 2px}.karte b{font-size:13px;letter-spacing:0}.mond,.karte .bild{width:22px;height:22px}.funde{gap:4px}.punkt{width:38px;height:38px}}
 
 /* Szene: großes Bild, Tafel unten */
 .szene{flex:1;display:flex;align-items:flex-end;justify-content:center;padding:20px 16px 5vh}
@@ -60,7 +61,7 @@ body.raum::before{filter:brightness(.32) saturate(.8)}
 .fund{display:flex;gap:16px;align-items:center;margin-bottom:18px}
 .fund p{margin:0}
 .fund .karte{padding:8px 16px 8px 8px;border-color:var(--licht)}
-.fund .karte b{font-size:34px}.fund .mond{width:52px;height:52px}
+.fund .karte b{font-size:34px}.fund :is(.mond,.bild){width:52px;height:52px}
 .bilanz{display:flex;gap:28px}.bilanz b{font-size:34px;color:var(--licht)}
 
 /* Rätsel */
@@ -79,9 +80,6 @@ body.raum::before{filter:brightness(.32) saturate(.8)}
 .zeichen svg{width:46px;height:46px;display:block}
 @media (max-width:480px){.feld{width:40px;height:48px;font-size:25px}.zeichen{min-width:40px}.zeichen svg{width:40px;height:40px}.wort{gap:5px}}
 .meldung{margin:0;min-height:1.5em;font-weight:700;color:var(--licht)}
-.tipps{margin-top:14px}
-.tipps ol{margin:14px 0 0;padding-left:1.4em;max-width:40em}
-.tipps li{margin-bottom:8px}
 @keyframes wackeln{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 .wackelt{animation:wackeln .4s}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -91,3 +89,72 @@ body.raum::before{filter:brightness(.32) saturate(.8)}
 @media (max-width:700px){.freimaurer{grid-template-columns:repeat(2,minmax(0,170px))}}
 .freimaurer path{stroke:var(--tinte);stroke-width:3.5;fill:none;stroke-linecap:round}
 .freimaurer text{font-size:24px;font-weight:800;text-anchor:middle;dominant-baseline:central;fill:var(--tinte)}
+
+/* ---- Point-and-Click: der Raum als ganzes Bild mit anklickbaren Stellen */
+body.im-raum::before{filter:blur(18px) brightness(.35)}
+.ort{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px}
+.bildrahmen{position:relative;aspect-ratio:16/9;width:min(100%,calc((100dvh - 150px) * 16 / 9));border-radius:12px;overflow:hidden;
+  box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.bildrahmen img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.stelle-im-bild{position:absolute;padding:0;border:0;border-radius:14px;background:transparent;cursor:pointer;transition:box-shadow .2s,background .2s}
+.stelle-im-bild:hover,.stelle-im-bild:focus-visible{background:rgba(255,210,94,.14);box-shadow:0 0 0 3px rgba(255,210,94,.85),0 0 24px rgba(255,210,94,.6)}
+.stelle-im-bild:focus-visible{outline:none}
+@keyframes lupe{0%,100%{box-shadow:0 0 0 0 rgba(255,210,94,0)}15%,85%{box-shadow:0 0 0 3px var(--licht),0 0 26px rgba(255,210,94,.7);background:rgba(255,210,94,.16)}}
+.lupe .stelle-im-bild{animation:lupe 2.6s}
+.alle .stelle-im-bild{box-shadow:0 0 0 2px #ff3df0;background:rgba(255,61,240,.12)}
+.alle .stelle-im-bild::after{content:attr(aria-label);position:absolute;left:2px;top:2px;font-size:11px;line-height:1.1;color:#fff;background:#b0109f;padding:1px 3px;border-radius:3px}
+.quer{display:none;margin:0 0 8px;font-size:16px;color:var(--matt)}
+@media (orientation:portrait) and (max-width:700px){.quer{display:block}}
+@media (prefers-reduced-motion:reduce){.lupe .stelle-im-bild{animation:none!important;box-shadow:0 0 0 3px var(--licht)}}
+
+/* Leiste unten: Tür/zurück, Tasche, Lupe, Tipp */
+.leiste{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(19,26,53,.92);border-top:2px solid var(--linie)}
+.leiste .gross{min-height:52px;font-size:19px;padding:8px 22px}
+.leiste .leise{min-height:52px}
+.tasche{display:flex;gap:8px;padding:4px 10px;border-radius:14px;background:var(--nacht2);border:2px dashed var(--linie)}
+.ding{width:52px;height:52px;padding:3px;border-radius:12px;border:2px solid var(--licht);background:#2a3566;display:grid;place-items:center}
+.ding.leer{border:2px dashed var(--linie);background:transparent;color:var(--matt);font-weight:800;font-size:22px}
+.bild{position:relative;display:block;width:100%;height:100%}
+.bild>svg,.bild>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.bild>img{border-radius:inherit}
+@media (max-width:480px){.ding{width:46px;height:46px}.leiste{gap:8px}.leiste :is(.gross,.leise){padding:8px 14px}}
+
+/* Fenster */
+.fenster{width:min(92vw,520px);max-height:94dvh;padding:clamp(14px,3dvh,24px) 26px;border:2px solid var(--linie);border-radius:20px;background:var(--nacht);color:var(--hell)}
+.fenster::backdrop{background:rgba(5,8,20,.6)}
+.fenster h2{margin:0 0 8px;font-size:26px;line-height:1.15}
+.fenster form{margin-top:16px;display:flex;justify-content:flex-end}
+.gross-ding{width:min(60vw,200px,32dvh);aspect-ratio:1;margin:6px auto 10px;border-radius:18px;overflow:hidden;background:#2a3566;border:2px solid var(--licht)}
+.eingesteckt b{color:var(--licht)}
+.tippliste{padding-left:1.3em;margin:0 0 14px}.tippliste li{margin-bottom:8px}.tippliste .leer{list-style:none;margin-left:-1.3em;color:var(--matt)}
+
+/* Werkbank: fehlender Gegenstand */
+.fehlt{display:flex;gap:14px;align-items:center;padding:16px 18px;border:2px dashed var(--linie);border-radius:16px;color:var(--matt)}
+.fehlt b{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;border:2px dashed var(--linie);font-size:24px;color:var(--hell)}
+.raetsel{padding-bottom:28px}
+.ding.in-der-hand{border-color:#fff;box-shadow:0 0 0 3px var(--licht),0 0 18px rgba(255,210,94,.8);transform:translateY(-4px)}
+.hand{margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.hand b{color:var(--licht)}
+.hand .leise{min-height:44px;padding:6px 14px}
+.mit-hand .stelle-im-bild:not(.tuer){cursor:copy}
+.ausschnitt{display:block;width:100%;height:100%}
+.ausschnitt.links{clip-path:inset(0 50% 0 0)}.ausschnitt.rechts{clip-path:inset(0 0 0 50%)}
+/* Ring und Innenteil passen zur Fuge in bilder/dinge/scheibe.webp (Mitte 49 %, Fuge bei 26 % der Bildbreite) */
+.ausschnitt.innen{clip-path:circle(25.5% at 49.2% 49.2%)}
+.ausschnitt.ring{-webkit-mask:radial-gradient(circle closest-side at 49.2% 49.2%,transparent 0 53.5%,#000 54.5%);
+  mask:radial-gradient(circle closest-side at 49.2% 49.2%,transparent 0 53.5%,#000 54.5%)}
+
+/* Handy quer: wenig Höhe → Kopf im Raum ausblenden, Leiste als Spalte rechts, Bild so groß wie möglich */
+@media (max-height:500px) and (orientation:landscape){
+  body.im-raum #spiel{display:grid;grid-template-columns:minmax(0,1fr) auto;height:100dvh}
+  body.im-raum .kopf{position:fixed;top:10px;left:10px;z-index:3;padding:0;background:none}
+  body.im-raum .kopf>:is(.raeume,.funde){display:none}
+  body.im-raum .ort{padding:6px;min-height:0}
+  body.im-raum .bildrahmen{width:min(100%,calc((100dvh - 12px) * 16 / 9))}
+  body.im-raum .leiste{flex-direction:column;flex-wrap:nowrap;justify-content:center;overflow-y:auto;border-top:0;border-left:2px solid var(--linie);
+    padding:8px 10px calc(8px + env(safe-area-inset-bottom));max-width:200px}
+  body.im-raum .tasche{flex-wrap:wrap;justify-content:center}
+  body.im-raum .hand{font-size:15px}
+  .leiste .gross,.leiste .leise{min-height:46px}
+}

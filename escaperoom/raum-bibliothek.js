@@ -1,8 +1,9 @@
 /* Raum 5: Schablone (Drehraster). Die Schablone wird aufgelegt und dreimal um 90° nach rechts gedreht;
-   in jeder Lage gibt sie 9 der 36 Buchstaben frei. Liefert das Schlüsselwort für das Kabinett. */
+   in jeder Lage gibt sie 9 der 36 Buchstaben frei. Die Kerze aus dem Raum macht die Schablone erst sichtbar. */
 (() => {
-  const WORT = "KERZE";
-  const NACHRICHT = `DASSCHLUESSELWORTIST${WORT}SUCHTWEITER`;
+  const WORT = "KERZENLICHT";
+  const NACHRICHT = `DASPASSWORTFUERDIETUERIST${WORT}`;          // „Das Passwort für die Tür ist Kerzenlicht“
+  const AB = NACHRICHT.indexOf(WORT), LAGE = Math.floor(AB / 9);       // in dieser Lage beginnt das Passwort
 
   // Löcher der Schablone in der Anfangslage: [Zeile, Spalte], oben links = [0, 0]
   const LOECHER = [[0, 1], [0, 3], [1, 0], [2, 3], [2, 5], [3, 1], [4, 2], [4, 4], [5, 0]];
@@ -13,7 +14,7 @@
 
   const SEITE = Array(36).fill("");
   LAGEN.flat().forEach(([z, s], i) => { SEITE[6 * z + s] = NACHRICHT[i]; });
-  console.assert(NACHRICHT.length === 36 && SEITE.every(Boolean), "Bibliothek: Schablone trifft nicht jedes Feld genau einmal");
+  console.assert(NACHRICHT.length === 36 && SEITE.every(Boolean) && AB + WORT.length === 36, "Bibliothek: Nachricht hat nicht 36 Buchstaben, Passwort nicht am Ende oder Schablone trifft nicht jedes Feld genau einmal");
 
   // Schablone: 10 Einheiten pro Feld, ringsum 5 Einheiten Rand mit der Marke für oben
   const loch = ([z, s]) => `M${5.9 + 10 * s} ${5.9 + 10 * z}v8.2h8.2v-8.2z`;
@@ -29,18 +30,42 @@
   Museum.raum({
     id: "bibliothek",
     name: "Bibliothek",
-    geschichte: "Auf dem Lesepult liegt ein offenes Buch. Die Seite ist voller Buchstaben. Daneben liegt eine Schablone mit 9 Löchern.",
-    auftrag: "In der Buchseite steckt eine Nachricht. Wie heißt das Schlüsselwort?",
+    geschichte: "Auf dem Lesepult liegt ein offenes Buch, daneben brennt eine Kerze. Die Tür ist verschlossen. In den Ecken der Bibliothek ist es so dunkel, dass man kaum etwas sieht.",
+    orte: [
+      { x: 63.2, y: 38, b: 8, h: 27, name: "Tür", tuer: true },
+      { x: 39.4, y: 44, b: 12.1, h: 26, name: "Lesepult",
+        text: "Auf dem Pult liegt ein dickes Buch. Eine Seite ist voller Buchstaben, kreuz und quer. Mit einer Schablone könnte man sie lesen." },
+      { x: 51.6, y: 42, b: 3.6, h: 11, name: "Kerze", nimmt: "kerze",
+        text: "Die Kerze steckt in einem Halter mit Griff. Ihr nehmt sie mit. Sie ist heute Nacht wichtiger, als ihr denkt." },
+      { x: 0, y: 61, b: 7.2, h: 16, name: "Dunkle Ecke", id: "ecke",
+        text: "Das unterste Fach in der Ecke ist sehr dunkel. Ganz hinten erkennt ihr nichts. Ohne Licht greift ihr lieber nicht hinein.",
+        danach: "Im Kerzenlicht seht ihr: Das Fach ist jetzt leer." },
+      { x: 13.6, y: 42, b: 5, h: 7, name: "Flache Bücher", text: "Ein Stapel Bücher über Ritter und Burgen. Dazwischen steckt nichts." },
+      { x: 77.8, y: 59, b: 4.6, h: 6.5, name: "Flache Bücher",
+        text: "Bücher über Fische, Vulkane und Dinosaurier. Spannend, aber hier steckt nichts dazwischen." },
+      { x: 19.5, y: 14, b: 11.5, h: 66, name: "Leiter", text: "Die Leiter wackelt ein bisschen. Oben auf den Regalen liegt nur Staub." },
+      { x: 26.4, y: 9, b: 4, h: 10.5, name: "Glasglocke", text: "Unter der Glasglocke liegt ein glitzernder Stein. Die Glocke ist fest verschlossen." },
+      { x: 52.8, y: 19.5, b: 4.8, h: 10.5, name: "Globus", text: "Ihr dreht den Globus einmal. Er quietscht leise." },
+      { x: 74.3, y: 15.5, b: 5.8, h: 12.5, name: "Fernrohr", text: "Durch das Fernrohr seht ihr viele Sterne. Ein Hinweis ist nicht dabei." },
+    ],
+    dinge: {
+      kerze: { name: "Kerze", wo: "Am Lesepult brennt etwas, das man mitnehmen kann." },
+      schablone: { name: "Schablone" },
+    },
+    kombis: [{ mit: ["kerze"], ort: "ecke", ergibt: "schablone", behalten: ["kerze"],
+      text: "Im Licht der Kerze seht ihr eine gelbe Platte mit 9 Löchern. Am Rand steht OBEN. Ihr nehmt die Schablone mit.",
+      wo: "Wo ist es zu dunkel zum Suchen? Tippt in der Tasche die Kerze an, dann „Benutzen“, dann die dunkle Ecke." }],
+    auftrag: "In der Buchseite steckt eine Nachricht. Wie heißt das Passwort für die Tür?",
     loesung: WORT,
     tipps: [
       "Legt die Schablone auf und lest die Buchstaben in den Löchern Zeile für Zeile, wie in einem Buch. Dreht die Schablone danach nach rechts und lest weiter.",
       `Am Anfang lest ihr ${NACHRICHT.slice(0, 9)}. Schreibt diese 9 Buchstaben in die erste Zeile. Dreht dann 3-mal und schreibt jedes Mal 9 Buchstaben auf. UE bedeutet Ü.`,
-      `Dreht die Schablone, bis dort „2-mal gedreht“ steht. Jetzt lest ihr zuerst ${NACHRICHT.slice(18, 20)}. Die 5 Buchstaben danach sind das Schlüsselwort.`,
+      `Dreht die Schablone, bis dort „${LAGE}-mal gedreht“ steht. Jetzt lest ihr zuerst ${NACHRICHT.slice(9 * LAGE, AB)}. Danach beginnt das Passwort. Es geht in der nächsten Lage weiter bis zum Ende.`,
     ],
-    geschafft: `Das Schlüsselwort heißt ${WORT}. Merkt es euch gut! Hinter dem Bücherregal geht es weiter ins Französische Kabinett.`,
-    fund: { platz: 5, zahl: 15 },
+    geschafft: "Die Tür springt auf. Dahinter liegt das Französische Kabinett.",
+    fund: { platz: 5, zeichen: "RGST" },
 
-    aufbau(el) {
+    aufbau(el, hat) {
       const ruhig = matchMedia("(prefers-reduced-motion:reduce)").matches;
       el.innerHTML = `<div class="bib">
         <div class="bib-seite" role="img"><div class="bib-feld">${SEITE.map(b => `<span>${b}</span>`).join("")}</div>
@@ -103,6 +128,7 @@
       });
       liegt.addEventListener("pointerup", () => { if (griff) { griff = null; auflegen(); } });
       liegt.addEventListener("pointercancel", () => { griff = null; liegt.style.transform = ""; });
+      if (!hat("schablone")) q(".bib-pult").replaceChildren(Museum.fehlt("Schablone"));
       zeigen();
     },
   });

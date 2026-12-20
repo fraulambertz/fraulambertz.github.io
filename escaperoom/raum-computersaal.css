@@ -46,5 +46,5 @@
   .saal-hebel::before{height:24px;line-height:24px}
   .saal-pult [aria-checked=true] .saal-hebel::before{transform:translateY(-24px)}
   .saal-summe{font-size:20px;padding-inline:4px}
-  .saal-mini{font-size:16px;padding:3px 4px}
+  .saal-mini{font-size:12px;padding:2px;letter-spacing:-.02em}
 }

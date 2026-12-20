@@ -37,18 +37,20 @@
   const lautsprecher = an => `<svg class="funk-ton" viewBox="0 0 24 24" aria-hidden="true"><path class="voll" d="M3 9H7L13 4V20L7 15H3Z"/><path d="${
     an ? "M16 9Q18.5 12 16 15M18.5 6.5Q23 12 18.5 17.5" : "M16.5 9.5L21.5 14.5M21.5 9.5L16.5 14.5"}"/></svg>`;
 
-  function aufbau(el) {
+  function aufbau(el, hat) {
     const notizen = notizenLaden();
     let wahl = 0, uhr = 0, laeuft = false, audio = null, lautstaerke = null, ton = false;
 
     el.innerHTML = `<div class="funk">
       <div class="funk-geraet">${GERAET}
+        <p class="funk-strom" hidden>Das Funkgerät hat keinen Strom.</p>
         <div class="funk-knoepfe"><button type="button" class="gross funk-start"></button><button type="button" class="leise funk-tonknopf"></button></div>
         <div class="funk-zettel" role="group" aria-label="Notizen">${codes.map(() => `<button type="button"></button>`).join("")}</div>
         <div class="funk-tasten"><button type="button">${bild(".")}Punkt</button><button type="button">${bild("-")}Strich</button><button type="button">Löschen</button></div>
       </div>
-      <ul class="blatt funk-tabelle" aria-label="Morsetabelle">${[...ABC].map((c, i) =>
-        `<li><b>${c}</b><span role="img" aria-label="${vorlesen(MORSE[i])}">${bild(MORSE[i])}</span></li>`).join("")}</ul></div>`;
+      ${hat("morsetabelle") ? `<ul class="blatt funk-tabelle" aria-label="Morsetabelle">${[...ABC].map((c, i) =>
+        `<li><b>${c}</b><span role="img" aria-label="${vorlesen(MORSE[i])}">${bild(MORSE[i])}</span></li>`).join("")}</ul>` : ""}</div>`;
+    if (!hat("morsetabelle")) el.firstElementChild.append(Museum.fehlt("Morsetabelle"));
 
     const geraet = el.querySelector(".funk-geraet"), anzeige = el.querySelector(".funk-anzeige");
     const start = el.querySelector(".funk-start"), tonKnopf = el.querySelector(".funk-tonknopf");
@@ -118,14 +120,42 @@
 
     codes.forEach((_, i) => malen(i));
     waehlen(0); stopp(); tonZeigen();
+    // Ohne Batterie bleibt die Lampe dunkel und alle Knöpfe am Gerät sind gesperrt
+    if (!hat("kombi:funkgeraet")) {
+      geraet.classList.add("ohne-strom");
+      el.querySelector(".funk-strom").hidden = false;
+      geraet.querySelectorAll("button").forEach(b => { b.disabled = true; });
+    }
     return () => { clearTimeout(uhr); if (audio) audio.close(); };
   }
 
   Museum.raum({
     id: "funkraum",
     name: "Funkraum",
-    geschichte: "Eure Laterne leuchtet in den Funkraum. Auf dem Tisch steht ein altes Funkgerät. Seine Lampe blinkt ein geheimes Wort.",
-    auftrag: "Die Lampe blinkt ein Wort in Morsecode. Notiert Punkte und Striche und lest das Wort mit der Tabelle.",
+    geschichte: "Im Funkraum brennt nur eine Schreibtischlampe. Auf dem Tisch steht ein altes Funkgerät mit einer Signallampe. Sucht nach Hinweisen!",
+    orte: [
+      { x: 80.5, y: 11, b: 12, h: 56, name: "Tür", tuer: true },
+      { id: "funkgeraet", x: 27.7, y: 32.4, b: 23.3, h: 22, name: "Funkgerät",
+        text: "Das Funkgerät bleibt dunkel. Es hat keinen Strom. Hinten ist ein leeres Fach für eine Batterie.",
+        danach: "Das Funkgerät summt leise. Es kann mit der Signallampe ein Wort blinken. Das Wort öffnet die Tür." },
+      { x: 63.5, y: 41, b: 5, h: 10.5, name: "Signallampe", text: "Die Signallampe hängt an einem Kabel vom Funkgerät." },
+      { x: 52, y: 43, b: 9, h: 11.5, name: "Kopfhörer",
+        text: "Mit den Kopfhörern hört man das Funkgerät piepen. An der Tür könnt ihr den Ton einschalten." },
+      { x: 54.3, y: 30.5, b: 10, h: 12, name: "Schreibtischlampe", text: "Die Lampe brennt noch. Ihr Licht fällt auf das Regal darüber." },
+      { x: 52.8, y: 9, b: 16, h: 21.5, name: "Regal mit Globus", nimmt: "morsetabelle",
+        text: "Zwischen den Büchern steckt ein dünnes Heft. Darin stehen Buchstaben mit Punkten und Strichen." },
+      { x: 0, y: 6, b: 19.5, h: 31, name: "Regal mit Zahnrädern", nimmt: "batterie",
+        text: "Hier liegt Bastelzeug: Zahnräder und Gläser mit Schrauben. In einem Glas steckt eine dicke Batterie." },
+      { x: 22.5, y: 3, b: 28.5, h: 28, name: "Fenster", text: "Draußen scheint der Mond. Bis zum Morgen ist noch viel Zeit." },
+      { x: 22, y: 60, b: 52, h: 30, name: "Tisch", text: "Ihr schaut unter den Tisch. Da liegt nur ein bisschen Staub." },
+    ],
+    dinge: {
+      batterie: { name: "Batterie", wo: "Das Funkgerät braucht Strom. Im Regal mit den Zahnrädern liegt Bastelzeug." },
+      morsetabelle: { name: "Morsetabelle", wo: "Die Schreibtischlampe leuchtet auf ein Regal. Schaut dort nach." },
+    },
+    kombis: [{ mit: ["batterie"], ort: "funkgeraet", text: "Ihr steckt die Batterie in das Funkgerät. Es summt und die Signallampe leuchtet kurz auf.",
+      wo: "Tippt in der Tasche die Batterie an, dann „Benutzen“, dann das Funkgerät." }],
+    auftrag: "Die Signallampe blinkt ein Wort in Morsecode. Notiert Punkte und Striche und lest das Wort mit der Tabelle.",
     loesung: WORT,
     zeichen: codes.map(() => `<span class="funk-merk"></span>`),
     tipps: [
@@ -134,7 +164,7 @@
       "Das Wort beginnt mit SI und endet mit L. Es ist ein Zeichen, das man mit Licht oder Ton gibt.",
     ],
     geschafft: "Das Funkgerät piept fröhlich und die Tür geht auf. Dahinter brummt ein alter Computer.",
-    fund: { platz: 1, zahl: 32 },
+    fund: { platz: 1, zeichen: "DNSA" },
     aufbau,
   });
 })();

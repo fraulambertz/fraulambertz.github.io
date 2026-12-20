@@ -1,0 +1,9 @@
+/* Musik-Knopf (musik.js): in der Kopfleiste ganz rechts, ohne Kopfleiste oben rechts links neben dem QR-Knopf */
+.musik-knopf{flex:none;width:44px;height:44px;margin:-2px 0 -2px auto;padding:9px;border-radius:50%;
+  border:2px solid var(--linie,#46538a);background:rgba(19,26,53,.86);color:var(--matt,#c3cbea);line-height:0}
+.musik-knopf svg{display:block;width:100%;height:100%}
+.musik-knopf:hover{border-color:var(--matt,#c3cbea)}
+.musik-knopf[aria-pressed=true]{border-color:var(--licht,#ffd25e);color:var(--licht,#ffd25e);box-shadow:0 0 12px rgba(255,210,94,.35)}
+.musik-knopf[aria-pressed=true] .musik-strich{display:none}
+.musik-frei{position:absolute;top:8px;right:8px;z-index:50;margin:0}
+@media (min-width:601px){.musik-frei{right:50px}}

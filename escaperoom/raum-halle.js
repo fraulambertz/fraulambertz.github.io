@@ -37,8 +37,27 @@
   Museum.raum({
     id: "halle",
     name: "Eingangshalle",
-    geschichte: "Nur eine Laterne brennt. Neben der Tür zum Funkraum hängt ein Schild mit seltsamen Zeichen. Auf dem Boden liegt ein altes Blatt der Freimaurer.",
-    auftrag: "Was steht auf dem Schild?",
+    geschichte: "Nur eine Laterne brennt. Die Tür zum Funkraum ist mit einem Code verschlossen. Seht euch in der Halle um!",
+    orte: [
+      { x: 59.5, y: 48, b: 8.6, h: 26, name: "Tür", tuer: true },
+      { x: 39.8, y: 50, b: 8.2, h: 31, name: "Ritterrüstung", nimmt: "haelfte1",
+        text: "In der Hand der Rüstung steckt ein Stück Papier. Es ist nur eine Hälfte, jemand hat das Blatt zerrissen." },
+      { x: 48.7, y: 45.5, b: 3.6, h: 31, name: "Laterne", text: "Die Laterne gibt warmes Licht. Sonst ist hier nichts." },
+      { x: 13.4, y: 50, b: 22, h: 32, name: "Treppe", text: "Oben ist alles dunkel. Ihr bleibt lieber unten." },
+      { x: 0, y: 44, b: 5.8, h: 19.5, name: "Gemälde", text: "Ein Bild mit Bäumen. Dahinter ist nichts versteckt." },
+      { x: 76.2, y: 52, b: 8.4, h: 11, name: "Gemälde", text: "Ein Bild mit einem See. Hübsch, aber kein Hinweis." },
+      { x: 62, y: 17, b: 8, h: 9, name: "Skelett", text: "Das Skelett von einem Mammut. Es grinst, aber es verrät nichts." },
+      { x: 75, y: 76, b: 17.6, h: 6, name: "Teppich", nimmt: "haelfte2", text: "Unter dem Teppich schaut eine Ecke Papier hervor. Es ist die andere Hälfte!" },
+      { x: 0, y: 87, b: 37, h: 13, name: "Teppich", text: "Unter diesem Teppich ist nur Staub." },
+    ],
+    dinge: {
+      haelfte1: { name: "Linke Hälfte", bild: "blatt", form: "links", wo: "Schaut euch die Ritterrüstung genauer an." },
+      haelfte2: { name: "Rechte Hälfte", bild: "blatt", form: "rechts", wo: "Habt ihr schon unter die Teppiche geschaut?" },
+      blatt: { name: "Blatt der Freimaurer" },
+    },
+    kombis: [{ mit: ["haelfte1", "haelfte2"], ergibt: "blatt", text: "Ihr legt die beiden Hälften aneinander. Sie passen genau!",
+      wo: "Tippt in der Tasche eine Hälfte an, dann „Benutzen“, dann die andere Hälfte." }],
+    auftrag: "Auf der Tür sind seltsame Zeichen. Welches Wort ist es?",
     loesung: WORT,
     zeichen: [...WORT].map(symbol),
     tipps: [
@@ -47,8 +66,9 @@
       "Das erste Zeichen ist ein L, das zweite ein A. Das Wort ist etwas, das leuchtet.",
     ],
     geschafft: "Ihr nehmt die Laterne mit. Jetzt seht ihr den Weg zum Funkraum.",
-    fund: { platz: 4, zahl: 22 },
-    aufbau(el) {
+    fund: { platz: 4, zeichen: "OORE" },
+    aufbau(el, hat) {
+      if (!hat("blatt")) { el.append(Museum.fehlt("Blatt der Freimaurer")); return; }
       el.innerHTML = `<div class="blatt freimaurer">${gitter(0, false)}${gitter(9, true)}${kreuz(18, false)}${kreuz(22, true)}</div>`;
     },
   });
