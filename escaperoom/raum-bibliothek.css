@@ -1,0 +1,41 @@
+/* Raum 5: Bibliothek. Die Schablone ist der Schlüssel (gelb), die Buchseite der Geheimtext (rot). --z = Größe eines Feldes */
+.bib{--z:min(46px,calc((100vw - 34px)/7));display:grid;gap:18px;justify-items:center}
+.bib-seite{position:relative;width:calc(7*var(--z));height:calc(7*var(--z));padding:calc(var(--z)/2);border-radius:6px;
+  color:var(--codeink);background:linear-gradient(90deg,var(--papierrand),transparent 9%),var(--papier);box-shadow:0 6px 22px rgba(6,9,24,.55)}
+.bib-feld{display:grid;grid-template-columns:repeat(6,var(--z));grid-auto-rows:var(--z);place-items:center;
+  font-size:calc(var(--z)*.58);font-weight:800;line-height:1}
+.bib-auf{position:absolute;inset:0;transition:transform .7s ease-in-out;filter:drop-shadow(0 0 4px rgba(6,9,24,.5))}
+.bib svg{display:block;width:100%;height:100%}
+.bib .platte{fill:var(--word);stroke:var(--wordmax);stroke-width:.7}
+.bib .marke{fill:var(--wordink)}
+.bib text{font-size:3.9px;font-weight:800;letter-spacing:.4px;text-anchor:middle;fill:var(--wordink)}
+
+.bib-pult{display:flex;gap:18px;align-items:center;justify-content:center;min-height:132px}
+.bib-liegt{flex:none;width:132px;height:132px;padding:0;border:0;background:none;touch-action:none;cursor:grab;position:relative;z-index:2}
+.bib-knoepfe{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;justify-content:center}
+.bib-stand{width:100%;margin:0;font-weight:700;text-align:center}
+.bib-stand:empty{display:none}
+.bib-dreh{display:inline-flex;align-items:center;gap:10px;padding-inline:20px}
+.bib .bib-dreh svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+
+.bib-notizen{display:grid;gap:6px;width:100%;max-width:440px}
+.bib-zeile{display:grid;grid-template-columns:28px 1fr;gap:5px;align-items:center}
+.bib-lage{height:28px}
+.bib-lage rect{fill:none;stroke:var(--matt);stroke-width:2}
+.bib-lage path{fill:var(--matt)}
+.bib-zeile.jetzt .bib-lage rect{fill:var(--licht);stroke:var(--licht)}
+.bib-zeile.jetzt .bib-lage path{fill:var(--tinte)}
+.bib-zeile .wort{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;width:100%}
+.bib-zeile .kaestchen{display:block}
+.bib-zeile .stelle{display:block}
+.bib-zeile .feld{width:100%;height:44px;font-size:21px;border-width:2px;border-radius:7px}
+.bib-zeile.jetzt .feld{border-color:var(--licht)}
+
+/* Handy: Drehen oben, darunter Stand und Abnehmen, damit beim Auflegen nichts springt */
+@media (max-width:480px){.bib-stand{order:1;width:auto}.bib-ab{order:2}}
+
+@media (min-width:860px){
+  .bib{--z:54px;grid-template-columns:auto minmax(0,440px);grid-template-rows:auto 1fr;gap:14px 44px;justify-content:start}
+  .bib-seite{grid-row:1/3}
+  .bib-notizen{align-self:end}
+}

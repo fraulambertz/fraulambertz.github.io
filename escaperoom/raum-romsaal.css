@@ -1,0 +1,40 @@
+/* Raum 4: Tempel (verrät den Schlüssel) neben der Cäsar-Scheibe */
+.romsaal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(16px,3vw,40px);align-items:center}
+.romsaal-tempel{display:grid;gap:14px;justify-items:center}
+.romsaal .tempel{width:min(100%,380px);height:auto;display:block}
+.romsaal .tempel .innen{fill:#4b4468}
+.romsaal .tempel :is(.stein,.saeule){fill:#f0e2bd;stroke:#8a7442;stroke-width:2;stroke-linejoin:round}
+.romsaal .tempel .saeule{fill:#fffaf0}
+.romsaal .tempel .giebel{fill:#dcc88f}
+.romsaal .tempel .kranz{fill:none;stroke:#8a7442;stroke-width:4;stroke-linecap:round;stroke-dasharray:5 4}
+.romsaal-tempel p{margin:0;max-width:20em;text-align:center;font-weight:700;padding:10px 16px;border-radius:6px;background:#f0e2bd;border:2px solid #8a7442}
+
+.romsaal-scheibe{display:grid;justify-items:center;gap:14px}
+.romsaal .scheibe{width:min(100%,410px);height:auto;display:block;border-radius:50%;cursor:grab;user-select:none;-webkit-user-select:none}
+.romsaal .scheibe .innen *{touch-action:none}
+.romsaal .scheibe.zieht{cursor:grabbing}
+.romsaal .scheibe:focus-visible,.romsaal button:focus-visible{outline:4px solid var(--plainink);outline-offset:3px}
+.romsaal .scheibe text{text-anchor:middle;dominant-baseline:central;font-weight:800;font-size:20px}
+.romsaal .ring-klar{fill:var(--plain);stroke:var(--plainsep);stroke-width:3}
+.romsaal .ring-geheim{fill:var(--code)}
+.romsaal .ring-zahl{fill:var(--codepale)}
+.romsaal :is(.marke,.nabe){fill:#1d4fd1}
+.romsaal .str-klar{stroke:var(--plainsep);stroke-width:1.5}
+.romsaal .str-geheim{stroke:#a92a22;stroke-width:1.5}
+.romsaal .t-klar{fill:var(--plainink)}
+.romsaal :is(.t-geheim,.t-klar.a,.nabe-zahl,.nabe-paar){fill:#fff}
+.romsaal .scheibe .t-zahl{fill:var(--codeink);font-size:15px}
+.romsaal .scheibe .nabe-text{fill:#c8d6ff;font-size:14px;letter-spacing:.08em}
+.romsaal .scheibe .nabe-zahl{font-size:84px}
+.romsaal .scheibe .nabe-paar{font-size:22px}
+.romsaal-knoepfe{display:flex;gap:12px}
+.romsaal-knoepfe button{min-width:64px;min-height:52px;border:0;border-radius:14px;background:#1d4fd1;color:#fff;font-size:28px;line-height:1;font-weight:800;box-shadow:0 3px 0 var(--plainink)}
+.romsaal-knoepfe button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--plainink)}
+@media (max-width:640px){
+  .romsaal{grid-template-columns:minmax(0,1fr)}
+  .romsaal .tempel{width:min(100%,250px)}
+}
+
+/* Geheimbuchstabe über dem Antwortkästchen */
+.romsaal-geheim{display:grid;place-items:center;width:46px;height:46px;border-radius:10px;background:var(--code);color:#fff}
+@media (max-width:480px){.romsaal-geheim{width:40px;height:42px}}

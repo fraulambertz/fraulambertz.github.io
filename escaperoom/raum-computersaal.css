@@ -1,0 +1,50 @@
+/* Raum 3: Computersaal (Binärcode). Lämpchen und Schalter stehen in denselben fünf Spalten. */
+.saal{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:stretch;--spalten:34px repeat(5,minmax(0,1fr))}
+.saal-computer{padding:14px 16px;border-radius:20px;border:3px solid var(--papierrand);background:linear-gradient(#efe6cc,#d9cca8);color:var(--tinte);
+  display:grid;gap:12px;align-content:space-between}
+.saal-schirm{display:grid;gap:2px;padding:8px;border-radius:14px;background:var(--nacht);border:4px solid #8d8468}
+.saal-reihe{display:grid;grid-template-columns:var(--spalten);align-items:center;justify-items:center;min-height:44px;padding:1px 4px;
+  border:3px solid transparent;border-radius:12px;background:none;color:var(--hell)}
+.saal-reihe[aria-pressed=true]{border-color:var(--licht);background:var(--nacht2)}
+.saal-nr{font-weight:700;color:var(--matt)}
+.saal-lampe{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:3px solid var(--linie);
+  font-weight:800;font-size:19px;line-height:1;color:var(--matt)}
+.saal-lampe.an{background:var(--code);border-color:var(--codesep);color:#fff;box-shadow:0 0 12px 2px rgba(214,58,48,.75)}
+
+/* Seitenabstand = Ränder und Innenabstände von Schirm und Reihe, damit die Spalten genau untereinander stehen */
+.saal-pult{display:grid;grid-template-columns:var(--spalten);justify-items:center;padding:0 19px}
+.saal-pult::before{content:""}
+.saal-pult button{display:grid;gap:6px;justify-items:center;width:min(100%,64px);padding:4px 0;border:0;border-radius:12px;background:none}
+.saal-wert{min-width:42px;padding:3px 4px;border-radius:8px;border:2px solid #8d8468;font-weight:800;font-size:22px;line-height:1.2;text-align:center;
+  font-variant-numeric:tabular-nums}
+.saal-pult [aria-checked=true] .saal-wert{background:var(--licht);border-color:var(--tinte)}
+.saal-hebel{position:relative;width:34px;height:60px;border-radius:17px;background:#8d8468;border:3px solid var(--tinte)}
+.saal-hebel::before{content:"0";position:absolute;left:1px;right:1px;bottom:1px;height:26px;border-radius:13px;background:var(--papier);
+  color:var(--tinte);font-weight:800;font-size:17px;line-height:26px;text-align:center;transition:transform .12s}
+.saal-pult [aria-checked=true] .saal-hebel{background:var(--code)}
+.saal-pult [aria-checked=true] .saal-hebel::before{content:"1";transform:translateY(-26px)}
+.saal-summe{margin:0;min-height:44px;padding:6px 12px;border-radius:10px;background:var(--nacht);color:var(--licht);
+  font-weight:800;font-size:22px;line-height:32px;text-align:center;white-space:nowrap}
+
+.saal-tabelle{margin:0;list-style:none;display:grid;grid-auto-flow:column;grid-template:repeat(9,minmax(27px,auto))/repeat(3,auto);
+  gap:2px 12px;align-content:space-around;justify-content:space-evenly;font-size:21px;line-height:1.2}
+.saal-tabelle li{display:flex;align-items:center;gap:14px}
+.saal-tabelle span{width:1.3em;text-align:right;font-variant-numeric:tabular-nums}
+.saal-tabelle b{width:1.2em;color:var(--plainink);font-weight:800;text-align:center}
+
+/* Ziffern der Reihe über dem Lösungskästchen */
+.saal-mini{padding:3px 5px;border-radius:7px;background:var(--codepale);color:var(--codeink);font-size:18px;line-height:1.2;font-variant-numeric:tabular-nums}
+@media (max-width:820px){.saal{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){
+  .saal{gap:14px;--spalten:24px repeat(5,minmax(0,1fr))}
+  .saal-computer{padding:10px;gap:10px}
+  .saal-schirm{padding:4px}
+  .saal-reihe{padding:1px 2px}
+  .saal-lampe{width:34px;height:34px}
+  .saal-pult{padding:0 13px}
+  .saal-hebel{height:56px}
+  .saal-hebel::before{height:24px;line-height:24px}
+  .saal-pult [aria-checked=true] .saal-hebel::before{transform:translateY(-24px)}
+  .saal-summe{font-size:20px;padding-inline:4px}
+  .saal-mini{font-size:16px;padding:3px 4px}
+}

@@ -1,0 +1,54 @@
+/* Raum 6: Vigenère-Quadrat mit drei Buchstabenkarten, darunter Geheimtext und Schlüsselwort in der Teilung der Antwortkästchen */
+.kabinett{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:clamp(14px,3vw,32px);align-items:center}
+.kabinett .quadrat{width:100%;aspect-ratio:1;container-type:inline-size;display:grid;grid-template-columns:repeat(27,1fr);grid-template-rows:repeat(27,1fr);
+  background:#fff;line-height:1;border:1px solid #c9d3ea;border-radius:8px;overflow:hidden;
+  touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.kabinett .quadrat span{display:grid;place-items:center;font-size:2.4cqw;border-right:1px solid #e9edf6;border-bottom:1px solid #e9edf6}
+.kabinett .quadrat .oben{background:var(--plain);color:var(--plainink);font-weight:800}
+.kabinett .quadrat .links{background:var(--word);color:var(--wordink);font-weight:800}
+.kabinett .quadrat .weg{background:#dde2ee}
+.kabinett .quadrat .oben.an{background:var(--plainink);color:#fff}
+.kabinett .quadrat .links.an{background:var(--wordmax);color:#000}
+.kabinett .quadrat .treffer{background:var(--code);color:#fff;font-weight:800}
+
+.kabinett .karten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kabinett .kk{border-radius:16px;padding:10px 6px 12px;text-align:center;display:grid;gap:8px;align-content:start;border:3px solid}
+.kabinett .kk b{font-size:15px;line-height:1.2}
+.kabinett .riesig{font-size:clamp(46px,6vw,64px);line-height:1;font-weight:800}
+.kabinett .kk.klar{background:var(--plain);color:var(--plainink);border-color:var(--plainsep)}
+.kabinett .kk.wort{background:var(--word);color:var(--wordink);border-color:var(--wordsep)}
+.kabinett .kk.geheim{background:var(--code);color:#fff;border-color:var(--code)}
+.kabinett .schritte{display:flex;gap:6px;justify-content:center}
+.kabinett .schritte button{flex:1;min-width:44px;max-width:60px;min-height:48px;padding:0;border:0;border-radius:12px;background:#fff;font-size:26px;line-height:1;font-weight:800}
+.kabinett .schritte button:focus-visible{outline-color:var(--plainink);outline-offset:1px}
+@media (max-width:900px){
+  .kabinett{grid-template-columns:minmax(0,1fr);justify-items:center}
+  .kabinett .quadrat{max-width:480px}
+  .kabinett .karten{width:100%;max-width:460px}
+}
+@media (max-width:480px){
+  .kabinett{padding:8px}
+  .kabinett .karten{grid-template-columns:1fr 1fr .78fr;gap:6px}
+  .kabinett .kk{padding:8px 2px 8px;border-width:2px}
+  .kabinett .kk b{font-size:14px}
+  .kabinett .schritte{gap:4px}
+}
+
+.kabinett-zeilen{margin:20px 0 -16px}
+.kabinett-zeilen p{margin:12px 0 4px;font-size:17px;line-height:1.3;font-weight:700}
+.kabinett-geheim{display:grid;place-items:center;width:46px;height:46px;border-radius:10px;background:var(--code);color:#fff;font-size:26px;font-weight:800}
+.kabinett-wort .feld{background:var(--word);color:var(--wordink);border-color:var(--wordsep)}
+@media (max-width:480px){.kabinett-geheim{width:40px;height:42px}}
+
+/* Breite Bildschirme: Geheimtext und Antwort neben das Quadrat, damit man nicht scrollen muss */
+@media (min-width:1100px){
+  .raetsel:has(.kabinett){width:min(100%,1180px);display:grid;grid-template-columns:660px minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:40px}
+  .raetsel:has(.kabinett)>:is(h1,.auftrag){grid-column:1/-1}
+  .raetsel:has(.kabinett)>.werkzeug{display:contents}
+  .raetsel .kabinett{grid-column:1;grid-row:3/6;grid-template-columns:460px minmax(0,1fr);gap:20px;align-self:start}
+  .raetsel .kabinett-zeilen{grid-column:2;grid-row:3;margin:0 0 6px}
+  .raetsel:has(.kabinett)>.antwort{grid-column:2;grid-row:4}
+  .raetsel:has(.kabinett)>.tipps{grid-column:2;grid-row:5;margin-top:0}
+  .kabinett .karten{grid-template-columns:1fr}
+  .kabinett .riesig{font-size:46px}
+}
