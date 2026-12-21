@@ -161,8 +161,8 @@ const Museum = (() => {
   }
 
   // ---- Fenster (Dialog) für Fundstücke, Stellen im Bild, Geschichte und Tipps
-  function fenster(inhalt, { knopf = "OK", danach = () => {} } = {}) {
-    const d = el(`<dialog class="fenster"><div class="fensterinhalt"></div><form method="dialog"><button class="gross" value="ja">${knopf}</button></form></dialog>`);
+  function fenster(inhalt, { knopf = "OK", zurueck = false, danach = () => {} } = {}) {
+    const d = el(`<dialog class="fenster"><div class="fensterinhalt"></div><form method="dialog">${zurueck ? `<button class="leise" value="">Zurück</button>` : ""}<button class="gross" value="ja">${knopf}</button></form></dialog>`);
     d.firstElementChild.append(...[inhalt].flat());
     d.addEventListener("close", () => { d.remove(); danach(d.returnValue); });
     d.addEventListener("click", ev => { if (ev.target === d) d.close(); });     // Klick neben das Fenster schließt
@@ -207,7 +207,7 @@ const Museum = (() => {
         if (hand && hand !== id) { benutze(r, nr, { ding: id }); return; }
         if (hand === id) { hand = null; szene(nr); return; }
         fenster([el(`<div class="gross-ding">${ding(r, id)}</div>`), el(`<h2>${d.name}</h2>`)],
-          { knopf: "Benutzen", danach: v => { if (v) { hand = id; szene(nr); } } });
+          { knopf: "Benutzen", zurueck: true, danach: v => { if (v) { hand = id; szene(nr); } } });
       });
       t.append(b);
     }
@@ -341,7 +341,7 @@ const Museum = (() => {
     const min = Math.max(1, Math.round((stand.ende - stand.start) / 60000));
     const tipps = Object.values(stand.tipps).reduce((a, b) => a + b, 0);
     const s = el(`<main class="szene"><div class="tafel"><h1>Ihr seid frei!</h1>
-      <p>Die Tür geht auf und draußen geht gerade die Sonne auf. Ihr habt alle Codes geknackt.</p>
+      <p>Die große Tür springt auf. Draußen geht gerade die Sonne auf. Ihr habt alle Codes geknackt!</p>
       <p class="bilanz"><span><b>${min}</b> ${min === 1 ? "Minute" : "Minuten"}</span><span><b>${tipps}</b> ${tipps === 1 ? "Tipp" : "Tipps"}</span></p>
       <button type="button" class="leise">Zum Anfang</button></div></main>`);
     s.querySelector("button").addEventListener("click", titel);

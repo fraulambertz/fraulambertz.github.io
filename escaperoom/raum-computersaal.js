@@ -45,7 +45,7 @@
     orte: [
       { x: 44.6, y: 35, b: 10.8, h: 36, name: "Tür", tuer: true },
       { x: 23.4, y: 29, b: 8.2, h: 44, name: "Computer mit Lämpchen",
-        text: `Hier leuchten ${ANZAHL} Reihen mit Lämpchen. Darunter sind fünf Schalter. Ohne Handbuch versteht man das schwer. Der kleine Computer links gehört auch dazu.` },
+        text: `Hier leuchten ${ANZAHL} Reihen mit Lämpchen. Darunter sind fünf Schalter. Ohne Handbuch ist das schwer zu verstehen. Der kleine Computer links gehört auch dazu.` },
       { x: 6.8, y: 48, b: 8.6, h: 25, name: "Kleiner Computer", nimmt: "handbuch",
         text: "Unter dem kleinen Computer ist ein Fach. Darin liegt ein dickes Handbuch mit einer Tabelle." },
       { x: 84.7, y: 48, b: 8.6, h: 25, name: "Kleiner Computer", text: "Der Bildschirm bleibt dunkel. Das Fach darunter ist leer." },

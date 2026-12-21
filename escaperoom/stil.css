@@ -131,7 +131,7 @@ body.im-raum::before{filter:blur(18px) brightness(.35)}
 .fenster{width:min(92vw,520px);max-height:94dvh;padding:clamp(14px,3dvh,24px) 26px;border:2px solid var(--linie);border-radius:20px;background:var(--nacht);color:var(--hell)}
 .fenster::backdrop{background:rgba(5,8,20,.6)}
 .fenster h2{margin:0 0 8px;font-size:26px;line-height:1.15}
-.fenster form{margin-top:16px;display:flex;justify-content:flex-end}
+.fenster form{margin-top:16px;display:flex;gap:12px;justify-content:flex-end}
 .gross-ding{width:min(60vw,200px,32dvh);aspect-ratio:1;margin:6px auto 10px;border-radius:18px;overflow:hidden;background:#2a3566;border:2px solid var(--licht)}
 .eingesteckt b{color:var(--licht)}
 .tippliste{padding-left:1.3em;margin:0 0 14px}.tippliste li{margin-bottom:8px}.tippliste .leer{list-style:none;margin-left:-1.3em;color:var(--matt)}
@@ -143,6 +143,7 @@ body.im-raum::before{filter:blur(18px) brightness(.35)}
 .ding.in-der-hand{border-color:#fff;box-shadow:0 0 0 3px var(--licht),0 0 18px rgba(255,210,94,.8);transform:translateY(-4px)}
 .hand{margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
 .hand b{color:var(--licht)}
+.hand>span{max-width:330px}
 .hand .leise{min-height:44px;padding:6px 14px}
 .mit-hand .stelle-im-bild:not(.tuer){cursor:copy}
 .ausschnitt{display:block;width:100%;height:100%}
@@ -164,4 +165,12 @@ body.im-raum::before{filter:blur(18px) brightness(.35)}
   body.im-raum .tasche{flex-wrap:wrap;justify-content:center}
   body.im-raum .hand{font-size:15px}
   .leiste .gross,.leiste .leise{min-height:46px}
+  .fenster{padding:10px 22px}
+  .fenster h2{font-size:22px;margin-bottom:2px}
+  .fenster p{margin:4px 0}
+  .fenster form{margin-top:4px}
+  .gross-ding{width:24dvh;margin:4px auto 6px}
+  .tafel{padding:12px 20px 16px}
+  .tafel h1{margin:0 0 4px}
+  .fund .karte b{font-size:26px}.fund :is(.mond,.bild){width:40px;height:40px}
 }

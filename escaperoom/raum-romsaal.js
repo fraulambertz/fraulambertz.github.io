@@ -47,7 +47,7 @@
   Museum.raum({
     id: "romsaal",
     name: "Rom-Saal",
-    geschichte: "Öllampen werfen warmes Licht in den Saal. Auf der Tür steht eine Botschaft in Cäsars Geheimschrift. Cäsar hat sein Werkzeug im Saal versteckt, sogar in Teilen.",
+    geschichte: "Öllampen werfen warmes Licht in den Saal. Auf der Tür steht eine Botschaft in Cäsars Geheimschrift. Cäsar hat sein Werkzeug im Saal versteckt. Es ist in Teile zerlegt.",
     orte: [
       { x: 44.6, y: 42, b: 10.6, h: 31.5, name: "Tür", tuer: true },
       { x: 34, y: 5.5, b: 32, h: 30, name: "Adler", text: "Ein goldener Adler breitet seine Flügel aus. Er hält nichts in den Krallen." },
@@ -55,7 +55,7 @@
       { x: 92.2, y: 56, b: 6, h: 18, name: "Großer Krug", nimmt: "ring", text: "Im Krug klappert etwas. Ihr holt einen Ring mit Buchstaben heraus. In der Mitte ist ein Loch." },
       { x: 0, y: 74, b: 14.5, h: 21, name: "Tisch", nimmt: "notiz", text: "Unter der Tischplatte klemmt ein Zettel. Unten steht nur ein C." },
       { x: 85.5, y: 74, b: 14.5, h: 21, name: "Tisch", text: "Unter diesem Tisch hängt nur eine Spinnwebe. Und unter dem anderen?" },
-      { x: 16.2, y: 53, b: 23.5, h: 26, name: "Steinbank", nimmt: "innen", text: "In dem kleinen Krug liegt eine runde Scheibe mit Buchstaben und Zahlen." },
+      { x: 16.2, y: 53, b: 23.5, h: 26, name: "Steinbank", nimmt: "innen", text: "In dem kleinen Krug liegt eine runde Scheibe mit Buchstaben." },
       { x: 60, y: 53, b: 23.7, h: 26, name: "Steinbank", text: "Schalen und Krüge. In keinem ist etwas drin." },
       { x: 22, y: 80, b: 56, h: 18, name: "Mosaik", text: "Ein Boden aus tausend kleinen Steinchen. Das Muster läuft rund um den Saal." },
       // Lampen zuletzt, damit sie über Bank und Tisch liegen. Genau SCHLUESSEL brennen, die Schale ist eine falsche Fährte.
